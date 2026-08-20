@@ -1,0 +1,167 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import { Compass, ShieldCheck, ArrowRight, Truck, AlertCircle, RefreshCw } from 'lucide-react';
+
+interface AlternateRouteProps {
+  supplierList: any[];
+}
+
+export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierList }) => {
+  const [selectedSupplier, setSelectedSupplier] = useState('sup_tsmc');
+  const [routeData, setRouteData] = useState<any>(null);
+  const [loading, setLoading] = useState(false);
+
+  const fetchAlternateRoutes = async (supplierId: string) => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/alternate-routes?supplierId=${supplierId}`);
+      const json = await res.json();
+      setRouteData(json.data);
+    } catch (err) {
+      console.error('Error fetching alternate routes:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAlternateRoutes(selectedSupplier);
+  }, []);
+
+  const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const val = e.target.value;
+    setSelectedSupplier(val);
+    fetchAlternateRoutes(val);
+  };
+
+  return (
+    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+        <div>
+          <div className="flex items-center space-x-2">
+            <Compass className="w-5 h-5 text-emerald-400" />
+            <h2 className="text-lg font-bold text-slate-100">
+              Graph-Discovered Alternate Sourcing & SCM Rerouting
+            </h2>
+          </div>
+          <p className="text-xs text-slate-400 mt-1">
+            Dynamic graph traversal algorithm (`MATCH (alt:Supplier)-[:SUPPLIES|BACKUP_FOR*1..2]-&gt;(c)`) to bypass supply disruptions.
+          </p>
+        </div>
+
+        <div className="flex items-center space-x-3">
+          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            Disrupted Node:
+          </label>
+          <select
+            value={selectedSupplier}
+            onChange={handleSelectChange}
+            className="bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+          >
+            {supplierList && supplierList.length > 0 ? (
+              supplierList.map((sup) => (
+                <option key={sup.id} value={sup.id}>
+                  {sup.name} ({sup.country})
+                </option>
+              ))
+            ) : (
+              <option value="sup_tsmc">TSMC Silicon Foundry</option>
+            )}
+          </select>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="py-16 flex flex-col items-center justify-center space-y-3">
+          <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm text-slate-400 font-medium animate-pulse">
+            Executing Graph Path Discovery in CognoDB...
+          </p>
+        </div>
+      ) : routeData ? (
+        <div className="mt-6 space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-emerald-950/20 border border-emerald-900/40 rounded-xl">
+            <div>
+              <span className="text-xs uppercase tracking-wider font-semibold text-emerald-400">
+                Disruption Target Node
+              </span>
+              <p className="text-base font-bold text-slate-100">
+                {routeData.failedSupplierName}
+              </p>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Target Component Impacted:{' '}
+                <strong className="text-emerald-300">{routeData.affectedComponent}</strong>
+              </p>
+            </div>
+
+            <div className="flex items-center space-x-2 text-xs font-semibold bg-emerald-500/10 text-emerald-300 px-3 py-2 rounded-lg border border-emerald-500/20">
+              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <span>{routeData.backupSuppliers?.length || 0} Alternate Route(s) Found</span>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {routeData.backupSuppliers && routeData.backupSuppliers.length > 0 ? (
+              routeData.backupSuppliers.map((backup: any, idx: number) => (
+                <div
+                  key={backup.supplierId || idx}
+                  className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 hover:border-emerald-500/40 transition duration-150"
+                >
+                  <div className="flex items-start justify-between">
+                    <div>
+                      <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+                        Backup Route #{idx + 1}
+                      </span>
+                      <h4 className="text-sm font-bold text-slate-100 mt-0.5">
+                        {backup.supplierName}
+                      </h4>
+                      <p className="text-xs text-slate-400">{backup.country}</p>
+                    </div>
+
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                      Lead Time: {backup.leadTimeDays || 45} Days
+                    </span>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                    <div className="flex items-center space-x-1.5 text-slate-400">
+                      <Truck className="w-3.5 h-3.5 text-emerald-400" />
+                      <span>Capacity: {backup.capacityAvailable?.toLocaleString() || '15,000'} units/mo</span>
+                    </div>
+
+                    <div className="flex items-center space-x-1">
+                      <span className="text-slate-400">Risk Score:</span>
+                      <span
+                        className={`font-bold ${
+                          backup.riskRating < 4
+                            ? 'text-emerald-400'
+                            : backup.riskRating < 7
+                            ? 'text-amber-400'
+                            : 'text-rose-400'
+                        }`}
+                      >
+                        {backup.riskRating}/10
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="col-span-2 py-8 text-center text-slate-500 italic bg-slate-950/40 rounded-xl border border-slate-800">
+                <AlertCircle className="w-6 h-6 text-slate-500 mx-auto mb-2" />
+                <p className="text-xs">
+                  No immediate graph backup paths registered for this node in CognoDB.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="py-12 text-center text-slate-500">
+          <p className="text-sm">Select a supplier to find graph fallback routes.</p>
+        </div>
+      )}
+    </div>
+  );
+};
