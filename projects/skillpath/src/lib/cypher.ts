@@ -20,7 +20,7 @@ export interface CourseNode {
   rating: number;
 }
 
-export const SKILLPATH_CYPHER_QUERIES = {
+export const CYPHER_QUERIES = {
   // 1. Calculate Candidate Skill Match % and Skill Gap
   GET_SKILL_GAP: `
     MATCH (r:Role {id: $roleId})-[:REQUIRES_SKILL]->(reqSkill:Skill)

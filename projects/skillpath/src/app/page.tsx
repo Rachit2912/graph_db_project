@@ -144,7 +144,7 @@ export default function SkillPathPage() {
               Graph-Discovered Shortest Prerequisite Learning Path
             </h3>
             <p className="text-xs text-slate-400 mt-1">
-              Cypher graph algorithm (`MATCH p = shortestPath((currentSkill)-[:PREREQUISITE_FOR|ENABLES*..5]->(targetSkill))`) mapping the fastest path to bridge your gap.
+              Cypher graph algorithm (`MATCH p = shortestPath((currentSkill)-[:PREREQUISITE_FOR|ENABLES*..5]-&gt;(targetSkill))`) mapping the fastest path to bridge your gap.
             </p>
           </div>
 
