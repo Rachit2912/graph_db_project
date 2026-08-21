@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { Header } from '@/components/Header';
 import { BlastRadiusSimulator } from '@/components/BlastRadiusSimulator';
 import { BottleneckAnalyzer } from '@/components/BottleneckAnalyzer';
@@ -23,6 +23,7 @@ export default function Dashboard() {
   const [seeding, setSeeding] = useState(false);
   const [seedMessage, setSeedMessage] = useState<string | null>(null);
   const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+  const [refreshTrigger, setRefreshTrigger] = useState(0);
 
   // Blast radius state
   const [blastData, setBlastData] = useState<any>(null);
@@ -33,7 +34,7 @@ export default function Dashboard() {
   const [bottlenecks, setBottlenecks] = useState<any[]>([]);
   const [bottleneckLoading, setBottleneckLoading] = useState(false);
 
-  const fetchHealth = async () => {
+  const fetchHealth = useCallback(async () => {
     try {
       const res = await fetch('/api/health');
       const data = await res.json();
@@ -41,9 +42,9 @@ export default function Dashboard() {
     } catch (err) {
       console.error('Health check failed:', err);
     }
-  };
+  }, []);
 
-  const fetchBlastRadius = async (supplierId: string = 'sup_tsmc') => {
+  const fetchBlastRadius = useCallback(async (supplierId: string = 'sup_tsmc') => {
     setBlastLoading(true);
     try {
       const res = await fetch(`/api/blast-radius?supplierId=${supplierId}`);
@@ -57,9 +58,9 @@ export default function Dashboard() {
     } finally {
       setBlastLoading(false);
     }
-  };
+  }, []);
 
-  const fetchBottlenecks = async () => {
+  const fetchBottlenecks = useCallback(async () => {
     setBottleneckLoading(true);
     try {
       const res = await fetch('/api/bottlenecks');
@@ -70,13 +71,18 @@ export default function Dashboard() {
     } finally {
       setBottleneckLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => {
+  const refreshAll = useCallback(() => {
     fetchHealth();
     fetchBlastRadius('sup_tsmc');
     fetchBottlenecks();
-  }, []);
+    setRefreshTrigger((prev) => prev + 1);
+  }, [fetchHealth, fetchBlastRadius, fetchBottlenecks]);
+
+  useEffect(() => {
+    refreshAll();
+  }, [refreshAll]);
 
   const handleSeedToggle = async () => {
     setSeeding(true);
@@ -85,9 +91,7 @@ export default function Dashboard() {
       const res = await fetch('/api/seed', { method: 'POST' });
       const json = await res.json();
       setSeedMessage(json.message || 'Seed state toggled.');
-      fetchHealth();
-      fetchBlastRadius('sup_tsmc');
-      fetchBottlenecks();
+      refreshAll();
     } catch (err: any) {
       setSeedMessage('Failed to trigger database seeding endpoint.');
     } finally {
@@ -140,6 +144,24 @@ export default function Dashboard() {
             </button>
           </div>
         )}
+
+        {/* Database Node/Relationship Stats Header */}
+        <div className="flex flex-wrap items-center justify-between gap-4 p-4 bg-slate-900/80 border border-slate-800 rounded-2xl shadow-md">
+          <div className="flex items-center space-x-4">
+            <div>
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Total Nodes in DB</span>
+              <p className="text-xl font-extrabold text-indigo-400">{health.nodeCount ?? 0}</p>
+            </div>
+            <div className="h-8 w-px bg-slate-800" />
+            <div>
+              <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400">Total Relationships in DB</span>
+              <p className="text-xl font-extrabold text-indigo-400">{health.relationshipCount ?? 0}</p>
+            </div>
+          </div>
+          <div className="text-xs text-slate-400 italic">
+            {health.nodeCount === 0 ? '⚠️ Database is currently empty! Click "Toggle / Seed Graph Data" above to load sample supply chain graph.' : '✓ Graph database is loaded with active supply chain topology.'}
+          </div>
+        </div>
 
         {health.isMock && !seedMessage && (
           <div className="p-3 bg-amber-950/40 border border-amber-800/60 rounded-xl flex items-center justify-between text-xs text-amber-200">
@@ -233,16 +255,10 @@ export default function Dashboard() {
           <AlternateRouteFinder supplierList={supplierList} />
         )}
 
-        {activeTab === 'topology' && <TopologyVisualizer />}
+        {activeTab === 'topology' && <TopologyVisualizer key={refreshTrigger} />}
 
         {activeTab === 'crud' && (
-          <GraphStudio
-            onGraphUpdated={() => {
-              fetchHealth();
-              fetchBlastRadius('sup_tsmc');
-              fetchBottlenecks();
-            }}
-          />
+          <GraphStudio onGraphUpdated={refreshAll} />
         )}
       </main>
 

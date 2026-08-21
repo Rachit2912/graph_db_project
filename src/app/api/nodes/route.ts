@@ -12,21 +12,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'id, label, and properties are required' }, { status: 400 });
     }
 
-    // Merge/upsert node in Cypher
+    const cleanId = String(id).trim();
+    const cleanLabel = String(label).trim();
+    const props = { ...properties, id: cleanId };
+
+    // Merge/upsert node in Cypher using $cleanId
     const cypher = `
-      MERGE (n:${label} {id: $id})
-      SET n += $properties
+      MERGE (n:${cleanLabel} {id: $cleanId})
+      SET n += $props
       RETURN n
     `;
 
-    const res = await executeQuery(cypher, { id, properties });
+    const res = await executeQuery(cypher, { cleanId, props });
 
     if (res.isMock || res.error) {
-      // In-memory update for mock mode
-      const existingIdx = MOCK_GRAPH_DATA.nodes.findIndex((n) => n.id === id);
-      const nodeObj = { id, label, properties: { ...properties, id } };
+      // In-memory update for mock data
+      const existingIdx = MOCK_GRAPH_DATA.nodes.findIndex((n) => String(n.id) === cleanId);
+      const nodeObj = { id: cleanId, label: cleanLabel, properties: props };
       if (existingIdx >= 0) {
-        MOCK_GRAPH_DATA.nodes[existingIdx] = nodeObj;
+        MOCK_GRAPH_DATA.nodes[existingIdx] = nodeObj as any;
       } else {
         MOCK_GRAPH_DATA.nodes.push(nodeObj as any);
       }
@@ -49,17 +53,20 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'Node id is required' }, { status: 400 });
     }
 
+    const cleanId = String(id).trim();
+
     const cypher = `
-      MATCH (n {id: $id})
+      MATCH (n)
+      WHERE n.id = $cleanId OR elementId(n) = $cleanId OR toString(id(n)) = $cleanId
       DETACH DELETE n
     `;
 
-    const res = await executeQuery(cypher, { id });
+    const res = await executeQuery(cypher, { cleanId });
 
     if (res.isMock || res.error) {
-      MOCK_GRAPH_DATA.nodes = MOCK_GRAPH_DATA.nodes.filter((n) => n.id !== id);
+      MOCK_GRAPH_DATA.nodes = MOCK_GRAPH_DATA.nodes.filter((n) => String(n.id) !== cleanId);
       MOCK_GRAPH_DATA.relationships = MOCK_GRAPH_DATA.relationships.filter(
-        (r) => r.source !== id && r.target !== id
+        (r) => String(r.source) !== cleanId && String(r.target) !== cleanId
       );
       return NextResponse.json({ success: true, isMock: true });
     }

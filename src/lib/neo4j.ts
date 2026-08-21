@@ -74,21 +74,27 @@ function formatNeo4jValue(val: any): any {
 
   // Handle Neo4j Node
   if (typeof val === 'object' && 'labels' in val && 'properties' in val) {
+    const formattedProps = formatNeo4jValue(val.properties) || {};
+    const stringId = formattedProps.id !== undefined && formattedProps.id !== null
+      ? String(formattedProps.id)
+      : (val.identity !== undefined && val.identity !== null ? String(val.identity) : '');
+
     return {
-      id: val.identity ? val.identity.toString() : val.properties.id,
+      id: stringId,
       labels: val.labels,
-      properties: formatNeo4jValue(val.properties),
+      properties: { ...formattedProps, id: stringId },
     };
   }
 
   // Handle Neo4j Relationship
   if (typeof val === 'object' && 'type' in val && 'properties' in val) {
+    const formattedProps = formatNeo4jValue(val.properties) || {};
     return {
-      id: val.identity ? val.identity.toString() : undefined,
+      id: val.identity !== undefined && val.identity !== null ? String(val.identity) : (formattedProps.id ? String(formattedProps.id) : undefined),
       type: val.type,
-      startNodeId: val.start ? val.start.toString() : undefined,
-      endNodeId: val.end ? val.end.toString() : undefined,
-      properties: formatNeo4jValue(val.properties),
+      startNodeId: val.start !== undefined && val.start !== null ? String(val.start) : undefined,
+      endNodeId: val.end !== undefined && val.end !== null ? String(val.end) : undefined,
+      properties: formattedProps,
     };
   }
 

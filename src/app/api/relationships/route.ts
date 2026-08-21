@@ -12,22 +12,34 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'fromId, toId, and type are required' }, { status: 400 });
     }
 
+    const cleanFromId = String(fromId).trim();
+    const cleanToId = String(toId).trim();
+    const cleanType = String(type).trim().toUpperCase();
+
     const cypher = `
-      MATCH (a {id: $fromId}), (b {id: $toId})
-      CREATE (a)-[r:${type}]->(b)
+      MATCH (a), (b)
+      WHERE (a.id = $fromId OR elementId(a) = $fromId OR toString(id(a)) = $fromId)
+        AND (b.id = $toId OR elementId(b) = $toId OR toString(id(b)) = $toId)
+      MERGE (a)-[r:${cleanType}]->(b)
       RETURN r
     `;
 
-    const res = await executeQuery(cypher, { fromId, toId });
+    const res = await executeQuery(cypher, { fromId: cleanFromId, toId: cleanToId });
 
-    if (res.isMock || res.error) {
+    if (res.isMock || res.error || !res.records.length) {
       const newRel = {
         id: `r_${Date.now()}`,
-        type: type as any,
-        source: fromId,
-        target: toId,
+        type: cleanType as any,
+        source: cleanFromId,
+        target: cleanToId,
       };
-      MOCK_GRAPH_DATA.relationships.push(newRel);
+      // Check if relationship already exists in mock data
+      const exists = MOCK_GRAPH_DATA.relationships.some(
+        (r) => r.source === cleanFromId && r.target === cleanToId && r.type === cleanType
+      );
+      if (!exists) {
+        MOCK_GRAPH_DATA.relationships.push(newRel);
+      }
       return NextResponse.json({ success: true, isMock: true, relationship: newRel });
     }
 
@@ -49,16 +61,22 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: 'fromId and toId are required' }, { status: 400 });
     }
 
+    const cleanFromId = String(fromId).trim();
+    const cleanToId = String(toId).trim();
+    const cleanType = String(type).trim().toUpperCase();
+
     const cypher = `
-      MATCH (a {id: $fromId})-[r:${type}]->(b {id: $toId})
+      MATCH (a)-[r:${cleanType}]->(b)
+      WHERE (a.id = $fromId OR elementId(a) = $fromId OR toString(id(a)) = $fromId)
+        AND (b.id = $toId OR elementId(b) = $toId OR toString(id(b)) = $toId)
       DELETE r
     `;
 
-    const res = await executeQuery(cypher, { fromId, toId });
+    const res = await executeQuery(cypher, { fromId: cleanFromId, toId: cleanToId });
 
     if (res.isMock || res.error) {
       MOCK_GRAPH_DATA.relationships = MOCK_GRAPH_DATA.relationships.filter(
-        (r) => !(r.source === fromId && r.target === toId)
+        (r) => !(r.source === cleanFromId && r.target === cleanToId)
       );
       return NextResponse.json({ success: true, isMock: true });
     }

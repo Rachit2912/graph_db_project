@@ -9,8 +9,13 @@ export async function GET() {
   if (result.isMock || result.error || !result.records.length) {
     return NextResponse.json({
       isMock: true,
-      nodes: MOCK_GRAPH_DATA.nodes,
-      relationships: MOCK_GRAPH_DATA.relationships,
+      nodes: MOCK_GRAPH_DATA.nodes.map((n) => ({ ...n, id: String(n.id) })),
+      relationships: MOCK_GRAPH_DATA.relationships.map((r) => ({
+        ...r,
+        id: String(r.id),
+        source: String(r.source),
+        target: String(r.target),
+      })),
     });
   }
 
@@ -18,27 +23,32 @@ export async function GET() {
   const relationships: any[] = [];
 
   result.records.forEach((record: any) => {
-    if (record.n && record.n.id) {
-      nodesMap.set(record.n.id, {
-        id: record.n.id,
+    if (record.n && record.n.id !== undefined && record.n.id !== null) {
+      const nId = String(record.n.id);
+      nodesMap.set(nId, {
+        id: nId,
         label: record.n.labels?.[0] || 'Node',
         properties: record.n.properties || {},
       });
     }
-    if (record.m && record.m.id) {
-      nodesMap.set(record.m.id, {
-        id: record.m.id,
+    if (record.m && record.m.id !== undefined && record.m.id !== null) {
+      const mId = String(record.m.id);
+      nodesMap.set(mId, {
+        id: mId,
         label: record.m.labels?.[0] || 'Node',
         properties: record.m.properties || {},
       });
     }
     if (record.r && record.n && record.m) {
+      const sourceId = String(record.n.id);
+      const targetId = String(record.m.id);
+      const relId = record.r.id ? String(record.r.id) : `${sourceId}-${targetId}`;
       relationships.push({
-        id: record.r.id || `${record.n.id}-${record.m.id}`,
+        id: relId,
         type: record.r.type,
-        source: record.n.id,
-        target: record.m.id,
-        properties: record.r.properties,
+        source: sourceId,
+        target: targetId,
+        properties: record.r.properties || {},
       });
     }
   });
