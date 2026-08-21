@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Network, Cpu, Factory, Box, Truck, RefreshCw, Filter } from 'lucide-react';
+import React, { useState } from 'react';
+import { Network, Cpu, Factory, Box, Truck, RefreshCw, Filter, Copy, Check, HelpCircle } from 'lucide-react';
+import { ConceptModal } from '@/components/ConceptModal';
 
 interface TopologyVisualizerProps {
   topologyData?: { nodes: any[]; relationships: any[] };
@@ -14,6 +15,8 @@ export const TopologyVisualizer: React.FC<TopologyVisualizerProps> = ({ topology
   });
   const [loading, setLoading] = useState(false);
   const [filterLabel, setFilterLabel] = useState<string>('ALL');
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [showModal, setShowModal] = useState(false);
 
   const fetchTopology = async () => {
     setLoading(true);
@@ -28,13 +31,19 @@ export const TopologyVisualizer: React.FC<TopologyVisualizerProps> = ({ topology
     }
   };
 
-  useEffect(() => {
+  React.useEffect(() => {
     if (topologyData && topologyData.nodes.length > 0) {
       setTopology(topologyData);
     } else {
       fetchTopology();
     }
   }, [topologyData]);
+
+  const copyToClipboard = (id: string) => {
+    navigator.clipboard.writeText(id);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
+  };
 
   const getNodeColor = (label: string) => {
     switch (label) {
@@ -76,14 +85,24 @@ export const TopologyVisualizer: React.FC<TopologyVisualizerProps> = ({ topology
       {/* Visualizer Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
         <div>
-          <div className="flex items-center space-x-2">
-            <Network className="w-5 h-5 text-indigo-400" />
-            <h2 className="text-lg font-bold text-slate-100">
-              Interactive CognoDB Topology Map
-            </h2>
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
+              <Network className="w-5 h-5 text-indigo-400" />
+              <h2 className="text-lg font-bold text-slate-100">
+                Interactive CognoDB Topology Map
+              </h2>
+            </div>
+            {/* Simple How it Works Info Button */}
+            <button
+              onClick={() => setShowModal(true)}
+              className="flex items-center space-x-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 transition font-medium"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>How this works?</span>
+            </button>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Visual representations of nodes, labeled entities, and relationship edges loaded from CognoDB Cloud.
+            Visual map of all suppliers, parts, factories, and products stored in CognoDB Cloud.
           </p>
         </div>
 
@@ -143,9 +162,20 @@ export const TopologyVisualizer: React.FC<TopologyVisualizerProps> = ({ topology
                           {label}
                         </span>
                       </div>
-                      <span className="text-[10px] font-mono opacity-60 bg-black/20 px-1.5 py-0.5 rounded">
-                        {node.id}
-                      </span>
+
+                      {/* COPYABLE NODE ID BADGE */}
+                      <button
+                        onClick={() => copyToClipboard(node.id)}
+                        className="text-[10px] font-mono bg-black/40 hover:bg-black/60 px-2 py-0.5 rounded flex items-center gap-1 transition text-slate-200"
+                        title="Click to copy Node ID for CRUD Studio"
+                      >
+                        <span>ID: {node.id}</span>
+                        {copiedId === node.id ? (
+                          <Check className="w-3 h-3 text-emerald-400" />
+                        ) : (
+                          <Copy className="w-3 h-3 text-slate-400" />
+                        )}
+                      </button>
                     </div>
 
                     <h4 className="text-sm font-bold text-slate-100 line-clamp-1">
@@ -210,12 +240,26 @@ export const TopologyVisualizer: React.FC<TopologyVisualizerProps> = ({ topology
               </div>
             </div>
 
-            <div className="text-slate-500 font-mono">
-              Displaying {filteredNodes.length} of {topology.nodes.length} Nodes · {topology.relationships.length} Edges
+            <div className="text-slate-300 font-mono font-bold bg-slate-900 px-3 py-1 rounded border border-slate-800">
+              {filteredNodes.length} Nodes Loaded · {topology.relationships.length} Relationships
             </div>
           </div>
         </div>
       )}
+
+      {/* Concept Explanation Modal */}
+      <ConceptModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        title="Interactive CognoDB Topology Map"
+        simpleExplanation="Think of this map as a giant map of dots and lines. Each dot is a factory, part, or product. The lines show how they connect together!"
+        realLifeExample="You can see that TSMC (Taiwan) connects to the Neural-X AI Chip, which connects to the Titan Heavy Drone."
+        howToUseSteps={[
+          'Use the filter buttons at top right (Supplier, Component, Facility, ProductLine) to filter nodes.',
+          'Click the "ID: sup_tsmc" badge on any card to copy its Node ID to your clipboard!',
+          'Use the copied Node ID in the "Graph Studio & CRUD" tab to edit or delete nodes.'
+        ]}
+      />
     </div>
   );
 };

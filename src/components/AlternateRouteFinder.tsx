@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Compass, ShieldCheck, ArrowRight, Truck, AlertCircle, RefreshCw } from 'lucide-react';
+import { Compass, ShieldCheck, Truck, AlertCircle, HelpCircle } from 'lucide-react';
+import { ConceptModal } from '@/components/ConceptModal';
 
 interface AlternateRouteProps {
   supplierList: any[];
@@ -11,6 +12,7 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
   const [selectedSupplier, setSelectedSupplier] = useState('sup_tsmc');
   const [routeData, setRouteData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
   const fetchAlternateRoutes = async (supplierId: string) => {
     setLoading(true);
@@ -39,14 +41,24 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
     <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
         <div>
-          <div className="flex items-center space-x-2">
-            <Compass className="w-5 h-5 text-emerald-400" />
-            <h2 className="text-lg font-bold text-slate-100">
-              Graph-Discovered Alternate Sourcing & SCM Rerouting
-            </h2>
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
+              <Compass className="w-5 h-5 text-emerald-400" />
+              <h2 className="text-lg font-bold text-slate-100">
+                Backup Supplier Route Finder
+              </h2>
+            </div>
+            {/* Simple How it Works Info Button */}
+            <button
+              onClick={() => setShowModal(true)}
+              className="flex items-center space-x-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 transition font-medium"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>How this works?</span>
+            </button>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Dynamic graph traversal algorithm (`MATCH (alt:Supplier)-[:SUPPLIES|BACKUP_FOR*1..2]-&gt;(c)`) to bypass supply disruptions.
+            Automatically finds backup factories in CognoDB when your main supplier fails.
           </p>
         </div>
 
@@ -76,7 +88,7 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
         <div className="py-16 flex flex-col items-center justify-center space-y-3">
           <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-slate-400 font-medium animate-pulse">
-            Executing Graph Path Discovery in CognoDB...
+            Executing Graph Path Finding in CognoDB...
           </p>
         </div>
       ) : routeData ? (
@@ -162,6 +174,20 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
           <p className="text-sm">Select a supplier to find graph fallback routes.</p>
         </div>
       )}
+
+      {/* Concept Explanation Modal */}
+      <ConceptModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        title="Backup Supplier Route Finder"
+        simpleExplanation="When your main supplier closes down, you need a backup plan. This tool searches the graph database to find other companies that can supply the same microchip or part."
+        realLifeExample="When TSMC fails, this tool traverses the graph and discovers that Samsung Foundry in South Korea can supply a backup FPGA controller with a 90-day lead time."
+        howToUseSteps={[
+          'Select a disrupted supplier from the dropdown.',
+          'Review the discovered backup routes.',
+          'Compare lead time (days), capacity (units/mo), and risk score.'
+        ]}
+      />
     </div>
   );
 };

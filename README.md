@@ -1,74 +1,94 @@
-# CognoDB Cloud Graph Database Flagship Application Suite
+# GraphResilience AI — Interactive Supply Chain Risk Studio
 
 [![Powered by CognoDB](https://img.shields.io/badge/Database-CognoDB_Cloud-indigo.svg)](https://console.cognodb.com/)
 [![Protocol](https://img.shields.io/badge/Protocol-openCypher_/_Bolt-blue.svg)](https://opencypher.org/)
+[![Framework](https://img.shields.io/badge/Framework-Next.js_16-black.svg)](https://nextjs.org/)
+[![Tailwind CSS](https://img.shields.io/badge/UI-Tailwind_CSS-38bdf8.svg)](https://tailwindcss.com/)
 
-This repository contains **2 production-grade standalone graph applications** backed by **CognoDB Cloud** using **openCypher**. Each application addresses a real-world problem where graph databases genuinely outperform relational SQL databases.
+**GraphResilience AI** is an enterprise supply chain risk management application built on **CognoDB Cloud** using **openCypher** over the Bolt protocol.
 
----
-
-## 📁 Repository Structure
-
-```
-.
-├── projects/
-│   ├── 1. resiligraph-ai/     # Autonomous Supply Chain Risk & Outage Blast Radius Simulator + CRUD Studio
-│   └── 2. skillpath/          # Resume Parser, Career Skill-Gap Navigator & Role Requirement CRUD
-└── README.md
-```
+It models microelectronics and autonomous hardware supply networks to perform real-time **multi-hop failure blast radius simulation**, **single-source bottleneck discovery**, **dynamic backup route discovery**, and **live graph entity/relationship CRUD management**.
 
 ---
 
-## 🚀 Flagship Project 1: Resiligraph AI (Supply Chain Risk & Outage Simulator)
+## 1. Simple Domain Primer for Developers
 
-### 1. Overview & Domain
-Designed for advanced manufacturing, microelectronics, and autonomous hardware enterprise operations (e.g., Apple, Tesla, or drone manufacturers).
+If you are unfamiliar with supply chains, think of a modern tech company (like Apple or a drone manufacturer) as a big puzzle:
 
-### 2. Key Features & CRUD Studio
-- **Multi-Hop Failure Blast Radius Simulation:** Evaluates 3-hop downstream impacts (`Supplier -> Component -> Facility -> ProductLine -> Revenue`) to quantify monthly revenue at risk during an outage.
-- **Single-Point Bottleneck Discovery:** Uses Cypher degree centrality queries to find single-sourced components with high product dependency degree.
-- **Alternate Route Discovery:** Discovers graph-connected backup suppliers using pathfinding (`MATCH (alt:Supplier)-[:BACKUP_FOR|SUPPLIES]->(c)`).
-- **Interactive Graph Entity & Relationship CRUD Studio:** Live openCypher UI allowing users to dynamically create, edit, or delete Suppliers, Components, Facilities, ProductLines, and Relationships.
-
-### 3. How to Run Locally
-```bash
-cd projects/resiligraph-ai
-npm install
-npm run seed  # Seeds CognoDB Cloud
-npm run dev   # Opens http://localhost:3000
 ```
+[TSMC Factory in Taiwan] ──(SUPPLIES)──> [Neural-X AI Chip] ──(USED_IN)──> [Titan Heavy Cargo Drone]
+```
+
+- **Node Entities:**
+  - **`Supplier`**: Companies making raw materials or chips (e.g., TSMC, Sony, Bosch).
+  - **`Component`**: Individual parts (e.g., AI Flight Chip, LiDAR Sensor, Battery Cell).
+  - **`Facility`**: Factories or ports assembling or storing parts (e.g., AeroTech Gigafactory USA).
+  - **`ProductLine`**: Finished products sold for revenue (e.g., Titan Cargo Drone @ $8.5M/mo).
+
+- **Relationships:**
+  - `(:Supplier)-[:SUPPLIES]->(:Component)`
+  - `(:Component)-[:USED_IN]->(:ProductLine)`
+  - `(:Component)-[:DELIVERED_TO]->(:Facility)`
+  - `(:Supplier)-[:BACKUP_FOR]->(:Supplier)`
 
 ---
 
-## 🚀 Flagship Project 2: SkillPath AI (Career Skill-Gap Navigator)
+## 2. Why a Graph Database? (CognoDB vs Relational SQL)
 
-### 1. Overview & Domain
-An EdTech & career navigation engine designed for job seekers and HR tech platforms.
+### The Problem with Relational SQL
+Answering *"If TSMC shuts down due to an earthquake, which finished products are impacted and how much monthly revenue is lost?"* requires querying dependencies 3 hops deep. In relational SQL, this requires multi-table JOINs or recursive CTEs (`WITH RECURSIVE`). Query performance degrades exponentially ($O(N^k)$) as data grows.
 
-### 2. Key Features & Resume Parser / CRUD Studio
-- **Resume Parser & Skill Extractor:** Uploads / pastes candidate CVs, extracts keywords, normalizes skills, and updates candidate graph profile.
-- **Manual Candidate Skill Tag Manager:** Allows candidates to add/remove skill tags dynamically.
-- **Role Requirement CRUD Studio:** Allows recruiters or administrators to create new job roles, benchmark salaries, and add or delete required skills for any role.
-- **Shortest Learning Path Discovery:** Calculates skill match % and executes openCypher `shortestPath` algorithms (`MATCH p = shortestPath((currentSkill)-[:PREREQUISITE_FOR|ENABLES*..5]->(targetSkill))`) to map prerequisite course chains.
+### The CognoDB Advantage
+CognoDB stores relationships as physical pointers between nodes (**Index-Free Adjacency**). Traversing multi-hop chains executes in constant time $O(1)$ per edge, taking milliseconds regardless of database size:
 
-### 3. How to Run Locally
-```bash
-cd projects/skillpath
-npm install
-npm run seed  # Seeds CognoDB Cloud
-npm run build && npm start # Opens http://localhost:3000
+```cypher
+MATCH (s:Supplier {id: $supplierId})-[:SUPPLIES]->(c:Component)-[:USED_IN|DEPENDS_ON*1..3]->(p:ProductLine)
+RETURN s.name, c.name, p.name, reduce(acc = 0, prod IN collect(p) | acc + prod.revenuePerMonth) AS revenueExposed
 ```
 
 ---
 
-## 🔑 Environment Setup for CognoDB Cloud
+## 3. Key Cypher Queries Explained
 
-All projects read standard CognoDB Cloud credentials from `.env` or `.env.local`:
+All queries use **parameterized openCypher** via the official `neo4j-driver` (no string concatenation).
 
+1. **Multi-Hop Failure Blast Radius Calculation:**
+   Traverses 3 hops down from a supplier to compute affected parts, factories, and monthly revenue at risk.
+2. **Single-Point Bottleneck Centrality:**
+   Runs degree centrality queries to find critical parts that multiple products depend on, but only 1 supplier manufactures.
+3. **Backup Supplier Route Finder:**
+   Finds alternate fallback paths (`MATCH (alt:Supplier)-[:BACKUP_FOR|SUPPLIES*1..2]->(c)`).
+4. **Live Graph CRUD Studio:**
+   Uses openCypher `MERGE` and `DETACH DELETE` to allow users to add/edit/delete custom suppliers, components, facilities, and relationship lines live.
+
+---
+
+## 4. Setup & Running Locally
+
+### Prerequisites
+- Node.js v18+ and npm
+- A free **CognoDB Cloud** database instance (or Neo4j instance)
+
+### Environment Variables
+Create a `.env.local` file in the root directory:
 ```env
 COGNO_DB_URI=bolt+s://<instance-id>.databases.cognodb.cloud
 COGNO_DB_USER=cognodb
 COGNO_DB_PASSWORD=your-saved-cognodb-password
 ```
 
-*(Note: Both projects include graceful fallback drivers—if database credentials are omitted or unreachable, they run smoothly in local demonstration mode using mock graph datasets!)*
+*(Note: If database credentials are omitted or unreachable, the app automatically runs in demonstration mode using local fallback graph datasets!)*
+
+### Commands
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Run local development server
+npm run dev
+```
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+- Click **"Toggle / Seed Graph Data"** in the top header to seed or clear test graph data in CognoDB Cloud!
+- Click **"How this works?"** next to any feature title for a simple, 5-year-old explanation and step-by-step guide.
+- Click **"About Us & Tech"** in the header to view the architecture breakdown.

@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
-import { AlertTriangle, ArrowUpRight, ShieldCheck, Factory, Layers, Cpu } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlertTriangle, ShieldCheck, Cpu, HelpCircle } from 'lucide-react';
+import { ConceptModal } from '@/components/ConceptModal';
 
 interface BottleneckProps {
   bottlenecks: any[];
@@ -9,22 +10,34 @@ interface BottleneckProps {
 }
 
 export const BottleneckAnalyzer: React.FC<BottleneckProps> = ({ bottlenecks, loading }) => {
+  const [showModal, setShowModal] = useState(false);
+
   return (
     <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
         <div>
-          <div className="flex items-center space-x-2">
-            <AlertTriangle className="w-5 h-5 text-amber-400" />
-            <h2 className="text-lg font-bold text-slate-100">
-              Graph Centrality & Single-Point Sourcing Bottlenecks
-            </h2>
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
+              <AlertTriangle className="w-5 h-5 text-amber-400" />
+              <h2 className="text-lg font-bold text-slate-100">
+                Single-Point Sourcing Bottleneck Detector
+              </h2>
+            </div>
+            {/* Simple How it Works Info Button */}
+            <button
+              onClick={() => setShowModal(true)}
+              className="flex items-center space-x-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 transition font-medium"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>How this works?</span>
+            </button>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Cypher degree centrality query identifying components with high product dependency degree but single-supplier vulnerability.
+            Finds risky parts that many products depend on, but only 1 company manufactures.
           </p>
         </div>
         <div className="px-3 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-300 text-xs rounded-full font-medium">
-          Cypher Aggregations & Graph Analytics
+          Degree Centrality Query
         </div>
       </div>
 
@@ -32,7 +45,7 @@ export const BottleneckAnalyzer: React.FC<BottleneckProps> = ({ bottlenecks, loa
         <div className="py-16 flex flex-col items-center justify-center space-y-3">
           <div className="w-8 h-8 border-4 border-amber-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-slate-400 font-medium animate-pulse">
-            Computing Graph Degree Centrality & Product Exposure...
+            Computing Graph Sourcing Centrality in CognoDB...
           </p>
         </div>
       ) : (
@@ -116,6 +129,20 @@ export const BottleneckAnalyzer: React.FC<BottleneckProps> = ({ bottlenecks, loa
           </table>
         </div>
       )}
+
+      {/* Concept Explanation Modal */}
+      <ConceptModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        title="Single-Point Sourcing Bottleneck Detector"
+        simpleExplanation="A bottleneck is a dangerous single point of failure. If 5 different drone models all need the exact same microchip, but only 1 factory makes that chip, you have a major risk!"
+        realLifeExample="The Neural-X AI Chip is used in both your $8.5M Titan Cargo Drone and $12M Sentinel Defense Drone, but ONLY TSMC produces it. This creates $20.5M/month of bottleneck risk."
+        howToUseSteps={[
+          'Look at the table sorted by Exposed Monthly Revenue.',
+          'Identify rows marked Single-Sourced with Red badges.',
+          'Prioritize finding backup suppliers for these components in the "Backup Supplier Route Finder" tab.'
+        ]}
+      />
     </div>
   );
 };

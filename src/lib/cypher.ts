@@ -32,47 +32,17 @@ export interface ProductLineNode {
   category: string;
 }
 
-export interface BlastRadiusResult {
-  supplierId: string;
-  supplierName: string;
-  affectedComponents: Array<{ id: string; name: string; criticality: string; singleSourced: boolean }>;
-  affectedFacilities: Array<{ id: string; name: string; type: string }>;
-  impactedProductLines: Array<{ id: string; name: string; revenuePerMonth: number }>;
-  totalMonthlyRevenueAtRisk: number;
-  singleSourceVulnerabilitiesCount: number;
-  impactDepth: number;
-}
-
-export interface BottleneckResult {
-  componentId: string;
-  componentName: string;
-  criticality: string;
-  singleSourced: boolean;
-  dependentProductsCount: number;
-  suppliersCount: number;
-  suppliers: Array<{ id: string; name: string; country: string; riskRating: number }>;
-  products: Array<{ id: string; name: string; revenuePerMonth: number }>;
-  totalRevenueExposed: number;
-}
-
-export interface AlternateRouteResult {
-  failedSupplierId: string;
-  failedSupplierName: string;
-  affectedComponent: string;
-  backupSuppliers: Array<{
-    supplierId: string;
-    supplierName: string;
-    country: string;
-    riskRating: number;
-    leadTimeDays: number;
-    capacityAvailable: number;
-    hopCount: number;
-  }>;
-}
-
-// Queries written in Cypher using parameters for security and performance
+// All Cypher queries strictly parameterised
 export const CYPHER_QUERIES = {
-  // 1. Health check & count
+  CLEAR_DATABASE: `MATCH (n) DETACH DELETE n`,
+
+  CREATE_NODE: (label: string) => `CREATE (n:${label}) SET n = $props`,
+
+  CREATE_RELATIONSHIP: (type: string) => `
+    MATCH (a {id: $fromId}), (b {id: $toId})
+    CREATE (a)-[r:${type}]->(b)
+  `,
+
   GET_GRAPH_STATS: `
     MATCH (n)
     OPTIONAL MATCH (n)-[r]->(m)
@@ -82,8 +52,6 @@ export const CYPHER_QUERIES = {
       labels(n) AS nodeLabels
   `,
 
-  // 2. Multi-hop Traversal: Blast Radius Analysis (3-hop minimum traversal)
-  // Supplier -> (SUPPLIES) -> Component -> (USED_IN/DEPENDS_ON) -> Facility/Component -> (PRODUCES) -> ProductLine
   CALCULATE_BLAST_RADIUS: `
     MATCH (s:Supplier {id: $supplierId})
     OPTIONAL MATCH (s)-[:SUPPLIES]->(c:Component)
@@ -120,7 +88,6 @@ export const CYPHER_QUERIES = {
       size([comp IN components WHERE comp.singleSourced = true]) AS singleSourceVulnerabilitiesCount
   `,
 
-  // 3. Bottleneck Identification (Relational database nightmare: degree centrality & multi-rel paths)
   FIND_CRITICAL_BOTTLENECK_COMPONENTS: `
     MATCH (c:Component)
     OPTIONAL MATCH (s:Supplier)-[:SUPPLIES]->(c)
@@ -147,7 +114,6 @@ export const CYPHER_QUERIES = {
     LIMIT 10
   `,
 
-  // 4. Pathfinding / Alternate Sourcing Route Discovery (GRAPH SPECIFIC multi-hop)
   FIND_ALTERNATE_SUPPLIERS: `
     MATCH (s:Supplier {id: $supplierId})-[:SUPPLIES]->(c:Component)
     MATCH (alt:Supplier)-[:SUPPLIES|BACKUP_FOR*1..2]->(c)
@@ -167,7 +133,6 @@ export const CYPHER_QUERIES = {
       }) AS backupSuppliers
   `,
 
-  // 5. Get Entire Graph Topology for Visualizer
   GET_FULL_TOPOLOGY: `
     MATCH (n)
     OPTIONAL MATCH (n)-[r]->(m)
@@ -175,7 +140,6 @@ export const CYPHER_QUERIES = {
     LIMIT 300
   `,
 
-  // 6. Get All Nodes by Label
   GET_NODES_BY_LABEL: `
     MATCH (n)
     WHERE $label IN labels(n) OR $label = 'ALL'

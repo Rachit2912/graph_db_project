@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AlertOctagon, DollarSign, ShieldAlert, Cpu, Box, AlertCircle, ArrowRight } from 'lucide-react';
+import { AlertOctagon, DollarSign, ShieldAlert, Cpu, Box, AlertCircle, HelpCircle } from 'lucide-react';
+import { ConceptModal } from '@/components/ConceptModal';
 
 interface BlastRadiusProps {
   supplierList: any[];
@@ -19,6 +20,7 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
   const [selectedSupplier, setSelectedSupplier] = useState(
     data?.supplierId || supplierList?.[0]?.id || 'sup_tsmc'
   );
+  const [showModal, setShowModal] = useState(false);
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
@@ -36,14 +38,24 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
       {/* Title & Selector Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
         <div>
-          <div className="flex items-center space-x-2">
-            <AlertOctagon className="w-5 h-5 text-rose-500" />
-            <h2 className="text-lg font-bold text-slate-100">
-              Supplier Failure Blast Radius Simulator
-            </h2>
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
+              <AlertOctagon className="w-5 h-5 text-rose-500" />
+              <h2 className="text-lg font-bold text-slate-100">
+                Supplier Outage Impact Simulator
+              </h2>
+            </div>
+            {/* Simple How it Works Info Button */}
+            <button
+              onClick={() => setShowModal(true)}
+              className="flex items-center space-x-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 transition font-medium"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>How this works?</span>
+            </button>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Simulate single point-of-failure impact across multi-hop supply chain graph dependencies.
+            Simulates what happens to your company's drone sales when a specific factory stops working.
           </p>
         </div>
 
@@ -73,7 +85,7 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
         <div className="py-16 flex flex-col items-center justify-center space-y-3">
           <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-slate-400 font-medium animate-pulse">
-            Executing 3-Hop Graph Traversal Query in CognoDB...
+            Calculating Multi-Hop Outage Impact in CognoDB...
           </p>
         </div>
       ) : data ? (
@@ -229,6 +241,20 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
           <p className="text-sm text-slate-400">Select a supplier above to run the analysis.</p>
         </div>
       )}
+
+      {/* Concept Explanation Modal */}
+      <ConceptModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        title="Supplier Outage Impact Simulator"
+        simpleExplanation="Imagine you are building toy cars. If the factory making wheels shuts down, you can't finish your cars! This tool checks which supplier factory shut down, follows the chain, and tells you how many finished products are stopped and how much money you lose."
+        realLifeExample="If TSMC's chip factory in Taiwan stops working due to an earthquake, TSMC can no longer send AI chips to your drone factory. Without AI chips, you can't build your $12M/month Defense Drone line!"
+        howToUseSteps={[
+          'Select a supplier (like TSMC or Sony) from the dropdown at top right.',
+          'Look at the Monthly Revenue Exposed card—it shows the total lost money per month.',
+          'Check Hop 1 (Parts), Hop 2 (Factories), and Hop 3 (Products) to see the full downstream cascade.'
+        ]}
+      />
     </div>
   );
 };

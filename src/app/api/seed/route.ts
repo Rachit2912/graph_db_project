@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { executeQuery } from '@/lib/neo4j';
+import { CYPHER_QUERIES } from '@/lib/cypher';
 
 export async function POST() {
   const SEED_NODES = [
@@ -58,28 +59,40 @@ export async function POST() {
   ];
 
   try {
-    await executeQuery('MATCH (n) DETACH DELETE n');
+    // Check if graph already has nodes
+    const checkRes = await executeQuery(CYPHER_QUERIES.GET_GRAPH_STATS);
+    const count = checkRes.records?.[0]?.nodeCount || 0;
 
-    for (const item of SEED_NODES) {
-      const cypher = `CREATE (n:${item.label}) SET n = $props`;
-      await executeQuery(cypher, { props: item.props });
+    if (count > 0) {
+      // CLEAR DATABASE STATE
+      await executeQuery(CYPHER_QUERIES.CLEAR_DATABASE);
+      return NextResponse.json({
+        isSeeded: false,
+        message: 'Graph database cleared! All nodes and relationships removed from CognoDB.',
+      });
+    } else {
+      // SEED DATABASE STATE
+      await executeQuery(CYPHER_QUERIES.CLEAR_DATABASE);
+
+      for (const item of SEED_NODES) {
+        await executeQuery(CYPHER_QUERIES.CREATE_NODE(item.label), { props: item.props });
+      }
+
+      for (const rel of SEED_RELATIONSHIPS) {
+        await executeQuery(CYPHER_QUERIES.CREATE_RELATIONSHIP(rel.type), {
+          fromId: rel.fromId,
+          toId: rel.toId,
+        });
+      }
+
+      return NextResponse.json({
+        isSeeded: true,
+        message: 'Graph dataset successfully seeded into CognoDB Cloud!',
+      });
     }
-
-    for (const rel of SEED_RELATIONSHIPS) {
-      const cypher = `
-        MATCH (a {id: $fromId}), (b {id: $toId})
-        CREATE (a)-[r:${rel.type}]->(b)
-      `;
-      await executeQuery(cypher, { fromId: rel.fromId, toId: rel.toId });
-    }
-
-    return NextResponse.json({
-      success: true,
-      message: 'Successfully seeded graph database in CognoDB Cloud!',
-    });
   } catch (err: any) {
     return NextResponse.json(
-      { success: false, error: err.message || 'Failed to seed database' },
+      { isSeeded: false, error: err.message || 'Failed to toggle seed state' },
       { status: 500 }
     );
   }

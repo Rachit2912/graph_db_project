@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Plus, Trash2, Edit3, Database, Save, Link2, CheckCircle2 } from 'lucide-react';
+import { Plus, Trash2, Database, Link2, CheckCircle2, HelpCircle } from 'lucide-react';
+import { ConceptModal } from '@/components/ConceptModal';
 
 interface GraphStudioProps {
   onGraphUpdated: () => void;
@@ -11,17 +12,18 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
   const [nodeType, setNodeType] = useState<'Supplier' | 'Component' | 'Facility' | 'ProductLine'>('Supplier');
   const [nodeId, setNodeId] = useState('');
   const [nodeName, setNodeName] = useState('');
-  const [extraProp1, setExtraProp1] = useState(''); // e.g., country, sku, location, revenue
-  const [extraProp2, setExtraProp2] = useState(''); // e.g., riskRating, criticality, capacity
+  const [extraProp1, setExtraProp1] = useState('');
+  const [extraProp2, setExtraProp2] = useState('');
 
   // Relationship State
   const [fromNodeId, setFromNodeId] = useState('');
   const [toNodeId, setToNodeId] = useState('');
   const [relType, setRelType] = useState<'SUPPLIES' | 'USED_IN' | 'DELIVERED_TO' | 'BACKUP_FOR'>('SUPPLIES');
 
-  // Status message
+  // Status message & modal
   const [msg, setMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [showModal, setShowModal] = useState(false);
 
   const handleCreateNode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -120,19 +122,26 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
     <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm space-y-6">
       <div className="flex items-center justify-between border-b border-slate-800 pb-4">
         <div>
-          <div className="flex items-center space-x-2">
-            <Database className="w-5 h-5 text-indigo-400" />
-            <h2 className="text-lg font-bold text-slate-100">
-              Graph Entity & Relationship Management Studio (CRUD)
-            </h2>
+          <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2">
+              <Database className="w-5 h-5 text-indigo-400" />
+              <h2 className="text-lg font-bold text-slate-100">
+                Graph Studio & Custom Entity CRUD
+              </h2>
+            </div>
+            {/* Simple How it Works Info Button */}
+            <button
+              onClick={() => setShowModal(true)}
+              className="flex items-center space-x-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 transition font-medium"
+            >
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>How this works?</span>
+            </button>
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Live interactive openCypher CRUD controls. Custom entities instantly update the graph database, simulator algorithms, and topology maps.
+            Add your own suppliers, microchips, factories, and products to customize your company's graph database.
           </p>
         </div>
-        <span className="text-xs px-2.5 py-1 bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 rounded-full font-mono">
-          openCypher MERGE / DETACH DELETE
-        </span>
       </div>
 
       {msg && (
@@ -150,7 +159,7 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
         <form onSubmit={handleCreateNode} className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
           <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
             <Plus className="w-4 h-4" />
-            Upsert / Create Graph Node
+            Add / Update Graph Entity Node
           </h3>
 
           <div className="grid grid-cols-2 gap-3">
@@ -172,7 +181,7 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
               <label className="text-[11px] font-semibold text-slate-400 block mb-1">Node Unique ID:</label>
               <input
                 type="text"
-                placeholder="e.g. sup_nvidia, comp_h100"
+                placeholder="e.g. sup_intel, comp_i9"
                 value={nodeId}
                 onChange={(e) => setNodeId(e.target.value)}
                 className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500"
@@ -185,7 +194,7 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
             <label className="text-[11px] font-semibold text-slate-400 block mb-1">Entity Name:</label>
             <input
               type="text"
-              placeholder="e.g. NVIDIA Chip Foundry, H100 GPU"
+              placeholder="e.g. Intel Chip Foundry, Core i9 Processor"
               value={nodeName}
               onChange={(e) => setNodeName(e.target.value)}
               className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500"
@@ -244,14 +253,14 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
         <form onSubmit={handleCreateRelationship} className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
           <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
             <Link2 className="w-4 h-4" />
-            Connect Graph Relationship Edge
+            Connect Graph Line Edge
           </h3>
 
           <div>
             <label className="text-[11px] font-semibold text-slate-400 block mb-1">Source Node ID (From):</label>
             <input
               type="text"
-              placeholder="e.g. sup_tsmc or comp_soc_ai"
+              placeholder="e.g. sup_tsmc"
               value={fromNodeId}
               onChange={(e) => setFromNodeId(e.target.value)}
               className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium"
@@ -277,7 +286,7 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
             <label className="text-[11px] font-semibold text-slate-400 block mb-1">Target Node ID (To):</label>
             <input
               type="text"
-              placeholder="e.g. comp_soc_ai or prod_titan_drone"
+              placeholder="e.g. comp_soc_ai"
               value={toNodeId}
               onChange={(e) => setToNodeId(e.target.value)}
               className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium"
@@ -290,10 +299,24 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
             disabled={loading}
             className="w-full py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition shadow-md shadow-emerald-600/30"
           >
-            Create Graph Relationship Edge
+            Create Graph Line Edge
           </button>
         </form>
       </div>
+
+      {/* Concept Explanation Modal */}
+      <ConceptModal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        title="Graph Studio & Custom Entity CRUD"
+        simpleExplanation="CRUD stands for Create, Read, Update, Delete. This tab gives you full control to add your own real company suppliers, microchips, factories, and drones to the graph database!"
+        realLifeExample="You can add a new supplier 'Intel Foundry' with Node ID 'sup_intel', then connect it to 'comp_soc_ai' using the SUPPLIES relationship line!"
+        howToUseSteps={[
+          'Fill out the "Add / Update Graph Entity Node" form to add new suppliers or parts.',
+          'Fill out the "Connect Graph Line Edge" form using Node IDs from the Topology Map tab to connect them together.',
+          'Go back to the Simulator tabs to see your custom nodes immediately working in live outage simulations!'
+        ]}
+      />
     </div>
   );
 };
