@@ -51,39 +51,39 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
   const hasSuppliers = Boolean(supplierList && supplierList.length > 0);
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+    <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm transition-colors">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-2">
-              <Compass className="w-5 h-5 text-emerald-400" />
-              <h2 className="text-lg font-bold text-slate-100">
+              <Compass className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 Backup Supplier Route Finder
               </h2>
             </div>
             {/* Simple How it Works Info Button */}
             <button
               onClick={() => setShowModal(true)}
-              className="flex items-center space-x-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 transition font-medium"
+              className="flex items-center space-x-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-500/30 transition font-medium"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               <span>How this works?</span>
             </button>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Automatically finds backup factories in CognoDB when your main supplier fails.
           </p>
         </div>
 
         <div className="flex items-center space-x-3">
-          <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+          <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             Disrupted Node:
           </label>
           <select
             value={selectedSupplier}
             onChange={handleSelectChange}
             disabled={!hasSuppliers}
-            className="bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none transition disabled:opacity-50"
+            className="bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-sm rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none transition disabled:opacity-50"
           >
             {hasSuppliers ? (
               supplierList.map((sup) => (
@@ -101,28 +101,28 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
       {loading ? (
         <div className="py-16 flex flex-col items-center justify-center space-y-3">
           <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-sm text-slate-400 font-medium animate-pulse">
+          <p className="text-sm text-slate-500 dark:text-slate-400 font-medium animate-pulse">
             Executing Graph Path Finding in CognoDB...
           </p>
         </div>
       ) : hasSuppliers && routeData ? (
         <div className="mt-6 space-y-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-emerald-950/20 border border-emerald-900/40 rounded-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/40 rounded-xl">
             <div>
-              <span className="text-xs uppercase tracking-wider font-semibold text-emerald-400">
+              <span className="text-xs uppercase tracking-wider font-semibold text-emerald-700 dark:text-emerald-400">
                 Disruption Target Node
               </span>
-              <p className="text-base font-bold text-slate-100">
+              <p className="text-base font-bold text-slate-900 dark:text-slate-100">
                 {routeData.failedSupplierName}
               </p>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                 Target Component Impacted:{' '}
-                <strong className="text-emerald-300">{routeData.affectedComponent}</strong>
+                <strong className="text-emerald-800 dark:text-emerald-300">{routeData.affectedComponent}</strong>
               </p>
             </div>
 
-            <div className="flex items-center space-x-2 text-xs font-semibold bg-emerald-500/10 text-emerald-300 px-3 py-2 rounded-lg border border-emerald-500/20">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <div className="flex items-center space-x-2 text-xs font-semibold bg-emerald-100 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 px-3 py-2 rounded-lg border border-emerald-300 dark:border-emerald-500/20">
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <span>{routeData.backupSuppliers?.length || 0} Alternate Route(s) Found</span>
             </div>
           </div>
@@ -132,39 +132,39 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
               routeData.backupSuppliers.map((backup: any, idx: number) => (
                 <div
                   key={backup.supplierId || idx}
-                  className="bg-slate-950/60 border border-slate-800 rounded-xl p-4 hover:border-emerald-500/40 transition duration-150"
+                  className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-4 hover:border-emerald-500/40 transition duration-150"
                 >
                   <div className="flex items-start justify-between">
                     <div>
                       <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider">
                         Backup Route #{idx + 1}
                       </span>
-                      <h4 className="text-sm font-bold text-slate-100 mt-0.5">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-slate-100 mt-0.5">
                         {backup.supplierName}
                       </h4>
-                      <p className="text-xs text-slate-400">{backup.country}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{backup.country}</p>
                     </div>
 
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-300 border border-slate-300 dark:border-slate-700">
                       Lead Time: {backup.leadTimeDays || 45} Days
                     </span>
                   </div>
 
-                  <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                    <div className="flex items-center space-x-1.5 text-slate-400">
-                      <Truck className="w-3.5 h-3.5 text-emerald-400" />
+                  <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-xs">
+                    <div className="flex items-center space-x-1.5 text-slate-600 dark:text-slate-400">
+                      <Truck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Capacity: {backup.capacityAvailable?.toLocaleString() || '15,000'} units/mo</span>
                     </div>
 
                     <div className="flex items-center space-x-1">
-                      <span className="text-slate-400">Risk Score:</span>
+                      <span className="text-slate-500 dark:text-slate-400">Risk Score:</span>
                       <span
                         className={`font-bold ${
                           backup.riskRating < 4
-                            ? 'text-emerald-400'
+                            ? 'text-emerald-600 dark:text-emerald-400'
                             : backup.riskRating < 7
-                            ? 'text-amber-400'
-                            : 'text-rose-400'
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-rose-600 dark:text-rose-400'
                         }`}
                       >
                         {backup.riskRating}/10
@@ -174,8 +174,8 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
                 </div>
               ))
             ) : (
-              <div className="col-span-2 py-8 text-center text-slate-500 italic bg-slate-950/40 rounded-xl border border-slate-800">
-                <AlertCircle className="w-6 h-6 text-slate-500 mx-auto mb-2" />
+              <div className="col-span-2 py-8 text-center text-slate-500 italic bg-slate-50 dark:bg-slate-950/40 rounded-xl border border-slate-200 dark:border-slate-800">
+                <AlertCircle className="w-6 h-6 text-slate-400 dark:text-slate-500 mx-auto mb-2" />
                 <p className="text-xs">
                   No immediate graph backup paths registered for this node in CognoDB.
                 </p>
@@ -185,9 +185,9 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
         </div>
       ) : (
         <div className="py-16 text-center space-y-3">
-          <AlertCircle className="w-10 h-10 text-slate-600 mx-auto" />
-          <h3 className="text-sm font-bold text-slate-300">Graph Database is Empty</h3>
-          <p className="text-xs text-slate-400 max-w-md mx-auto">
+          <AlertCircle className="w-10 h-10 text-slate-400 dark:text-slate-600 mx-auto" />
+          <h3 className="text-sm font-bold text-slate-700 dark:text-slate-300">Graph Database is Empty</h3>
+          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             There are no supplier nodes in the database to search for alternate routes. Click <strong>"Toggle / Seed Graph Data"</strong> in the top header bar to populate sample supply chain graph data or add custom nodes in the <strong>Graph Studio</strong> tab!
           </p>
         </div>

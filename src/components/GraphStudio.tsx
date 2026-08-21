@@ -119,56 +119,56 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
   };
 
   return (
-    <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm space-y-6">
-      <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+    <div className="bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm space-y-6 transition-colors">
+      <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
           <div className="flex items-center space-x-3">
             <div className="flex items-center space-x-2">
-              <Database className="w-5 h-5 text-indigo-400" />
-              <h2 className="text-lg font-bold text-slate-100">
+              <Database className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
+              <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                 Graph Studio & Custom Entity CRUD
               </h2>
             </div>
             {/* Simple How it Works Info Button */}
             <button
               onClick={() => setShowModal(true)}
-              className="flex items-center space-x-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 transition font-medium"
+              className="flex items-center space-x-1 text-xs px-2.5 py-1 rounded-lg bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 border border-indigo-200 dark:border-indigo-500/30 transition font-medium"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               <span>How this works?</span>
             </button>
           </div>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
             Add your own suppliers, microchips, factories, and products to customize your company's graph database.
           </p>
         </div>
       </div>
 
       {msg && (
-        <div className="p-3 bg-indigo-950/80 border border-indigo-800 rounded-xl text-xs text-indigo-200 flex items-center justify-between">
+        <div className="p-3 bg-indigo-50 dark:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 rounded-xl text-xs text-indigo-900 dark:text-indigo-200 flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
             <span>{msg}</span>
           </div>
-          <button onClick={() => setMsg(null)} className="text-slate-400 hover:text-white">Dismiss</button>
+          <button onClick={() => setMsg(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">Dismiss</button>
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         {/* Node CRUD Form */}
-        <form onSubmit={handleCreateNode} className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
+        <form onSubmit={handleCreateNode} className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
             <Plus className="w-4 h-4" />
             Add / Update Graph Entity Node
           </h3>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-400 block mb-1">Entity Type:</label>
+              <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Entity Type:</label>
               <select
                 value={nodeType}
                 onChange={(e: any) => setNodeType(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium"
+                className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-xs rounded-lg p-2 font-medium"
               >
                 <option value="Supplier">Supplier</option>
                 <option value="Component">Component</option>
@@ -178,33 +178,33 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-400 block mb-1">Node Unique ID:</label>
+              <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Node Unique ID:</label>
               <input
                 type="text"
                 placeholder="e.g. sup_intel, comp_i9"
                 value={nodeId}
                 onChange={(e) => setNodeId(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-xs rounded-lg p-2 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 required
               />
             </div>
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 block mb-1">Entity Name:</label>
+            <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Entity Name:</label>
             <input
               type="text"
               placeholder="e.g. Intel Chip Foundry, Core i9 Processor"
               value={nodeName}
               onChange={(e) => setNodeName(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500"
+              className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-xs rounded-lg p-2 font-medium focus:outline-none focus:ring-1 focus:ring-indigo-500"
               required
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="text-[11px] font-semibold text-slate-400 block mb-1">
+              <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">
                 {nodeType === 'Supplier' ? 'Country' : nodeType === 'Component' ? 'SKU' : nodeType === 'Facility' ? 'Facility Type' : 'Category'}
               </label>
               <input
@@ -212,12 +212,12 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
                 placeholder="e.g. USA / SKU-900"
                 value={extraProp1}
                 onChange={(e) => setExtraProp1(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium"
+                className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-xs rounded-lg p-2 font-medium"
               />
             </div>
 
             <div>
-              <label className="text-[11px] font-semibold text-slate-400 block mb-1">
+              <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">
                 {nodeType === 'Supplier' ? 'Risk Rating (1-10)' : nodeType === 'Component' ? 'Criticality' : nodeType === 'Facility' ? 'Location' : 'Monthly Rev ($)'}
               </label>
               <input
@@ -225,7 +225,7 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
                 placeholder="e.g. 7.5 or 15000000"
                 value={extraProp2}
                 onChange={(e) => setExtraProp2(e.target.value)}
-                className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium"
+                className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-xs rounded-lg p-2 font-medium"
               />
             </div>
           </div>
@@ -242,7 +242,7 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
               type="button"
               onClick={handleDeleteNode}
               disabled={loading || !nodeId}
-              className="px-3 py-2 bg-rose-950/60 hover:bg-rose-900 border border-rose-800 text-rose-300 rounded-lg text-xs font-bold transition"
+              className="px-3 py-2 bg-rose-100 dark:bg-rose-950/60 hover:bg-rose-200 dark:hover:bg-rose-900 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-300 rounded-lg text-xs font-bold transition"
             >
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -250,30 +250,30 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
         </form>
 
         {/* Relationship CRUD Form */}
-        <form onSubmit={handleCreateRelationship} className="bg-slate-950/60 border border-slate-800 rounded-xl p-5 space-y-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+        <form onSubmit={handleCreateRelationship} className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
             <Link2 className="w-4 h-4" />
             Connect Graph Line Edge
           </h3>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 block mb-1">Source Node ID (From):</label>
+            <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Source Node ID (From):</label>
             <input
               type="text"
               placeholder="e.g. sup_tsmc"
               value={fromNodeId}
               onChange={(e) => setFromNodeId(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium"
+              className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-xs rounded-lg p-2 font-medium"
               required
             />
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 block mb-1">Relationship Type:</label>
+            <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Relationship Type:</label>
             <select
               value={relType}
               onChange={(e: any) => setRelType(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium"
+              className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-xs rounded-lg p-2 font-medium"
             >
               <option value="SUPPLIES">SUPPLIES (Supplier ➔ Component/Supplier)</option>
               <option value="USED_IN">USED_IN (Component ➔ ProductLine)</option>
@@ -283,13 +283,13 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold text-slate-400 block mb-1">Target Node ID (To):</label>
+            <label className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 block mb-1">Target Node ID (To):</label>
             <input
               type="text"
               placeholder="e.g. comp_soc_ai"
               value={toNodeId}
               onChange={(e) => setToNodeId(e.target.value)}
-              className="w-full bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg p-2 font-medium"
+              className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-xs rounded-lg p-2 font-medium"
               required
             />
           </div>
