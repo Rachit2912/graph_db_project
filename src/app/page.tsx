@@ -44,15 +44,14 @@ export default function Dashboard() {
     }
   }, []);
 
-  const fetchBlastRadius = useCallback(async (supplierId: string = 'sup_tsmc') => {
+  const fetchBlastRadius = useCallback(async (supplierId?: string) => {
     setBlastLoading(true);
     try {
-      const res = await fetch(`/api/blast-radius?supplierId=${supplierId}`);
+      const url = supplierId ? `/api/blast-radius?supplierId=${supplierId}` : '/api/blast-radius';
+      const res = await fetch(url);
       const json = await res.json();
       setBlastData(json.data);
-      if (json.supplierList) {
-        setSupplierList(json.supplierList);
-      }
+      setSupplierList(json.supplierList || []);
     } catch (err) {
       console.error('Blast radius fetch failed:', err);
     } finally {
@@ -75,7 +74,7 @@ export default function Dashboard() {
 
   const refreshAll = useCallback(() => {
     fetchHealth();
-    fetchBlastRadius('sup_tsmc');
+    fetchBlastRadius();
     fetchBottlenecks();
     setRefreshTrigger((prev) => prev + 1);
   }, [fetchHealth, fetchBlastRadius, fetchBottlenecks]);
@@ -94,6 +93,21 @@ export default function Dashboard() {
       refreshAll();
     } catch (err: any) {
       setSeedMessage('Failed to trigger database seeding endpoint.');
+    } finally {
+      setSeeding(false);
+    }
+  };
+
+  const handleClearAll = async () => {
+    setSeeding(true);
+    setSeedMessage(null);
+    try {
+      const res = await fetch('/api/seed?action=clearAll', { method: 'POST' });
+      const json = await res.json();
+      setSeedMessage(json.message || 'Graph database completely cleared.');
+      refreshAll();
+    } catch (err: any) {
+      setSeedMessage('Failed to clear graph database.');
     } finally {
       setSeeding(false);
     }
@@ -122,6 +136,7 @@ export default function Dashboard() {
         dbConnected={health.connected}
         isMock={health.isMock}
         onSeed={handleSeedToggle}
+        onClearAll={handleClearAll}
         seeding={seeding}
         theme={theme}
         onToggleTheme={toggleTheme}
@@ -168,13 +183,13 @@ export default function Dashboard() {
             <div className="flex items-center space-x-2">
               <Info className="w-4 h-4 text-amber-400 shrink-0" />
               <span>
-                <strong>Demonstration Mode:</strong> Using local fallback graph data because CognoDB credentials (`COGNO_DB_URI` / `COGNO_DB_PASSWORD`) are omitted or unreachable. Click <strong>"Toggle / Seed Graph Data"</strong> to add/remove live sample nodes!
+                <strong>Demonstration Mode:</strong> Using local graph memory state because CognoDB credentials (`COGNO_DB_URI` / `COGNO_DB_PASSWORD`) are omitted or unreachable. Click <strong>"Toggle / Seed Graph Data"</strong> to add/remove live sample nodes!
               </span>
             </div>
           </div>
         )}
 
-        {/* Tab Navigation Menu - ALL 5 TABS FIT IN A SINGLE ROW */}
+        {/* Tab Navigation Menu */}
         <div className="flex flex-wrap items-center justify-start gap-2 border-b border-slate-800/80 pb-3">
           <button
             onClick={() => setActiveTab('blast')}

@@ -2,12 +2,13 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { Network, RefreshCw, Sun, Moon, Info, CheckCircle2 } from 'lucide-react';
+import { Network, RefreshCw, Sun, Moon, Info, Trash2 } from 'lucide-react';
 
 interface HeaderProps {
   dbConnected: boolean;
   isMock: boolean;
   onSeed: () => void;
+  onClearAll: () => void;
   seeding: boolean;
   theme: 'dark' | 'light';
   onToggleTheme: () => void;
@@ -17,6 +18,7 @@ export const Header: React.FC<HeaderProps> = ({
   dbConnected,
   isMock,
   onSeed,
+  onClearAll,
   seeding,
   theme,
   onToggleTheme,
@@ -50,7 +52,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Status Pill, Theme Toggle, About Us, Seed Button */}
+        {/* Status Pill, Theme Toggle, About Us, Seed Button, Clear All Button */}
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Connection Status */}
           <div className="flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700/80 text-xs">
@@ -96,6 +98,17 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <RefreshCw className={`w-3.5 h-3.5 ${seeding ? 'animate-spin' : ''}`} />
             <span>{seeding ? 'Processing...' : 'Toggle / Seed Graph Data'}</span>
+          </button>
+
+          {/* Clear All DB Button */}
+          <button
+            onClick={onClearAll}
+            disabled={seeding}
+            className="flex items-center space-x-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-800 text-rose-200 transition shadow-md disabled:opacity-50"
+            title="Wipe all nodes and relationships from database"
+          >
+            <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+            <span>Clear All DB</span>
           </button>
         </div>
       </div>

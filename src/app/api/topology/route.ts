@@ -6,7 +6,7 @@ import { MOCK_GRAPH_DATA } from '@/lib/mockData';
 export async function GET() {
   const result = await executeQuery(CYPHER_QUERIES.GET_FULL_TOPOLOGY);
 
-  if (result.isMock || result.error || !result.records.length) {
+  if (result.isMock || result.error) {
     return NextResponse.json({
       isMock: true,
       nodes: MOCK_GRAPH_DATA.nodes.map((n) => ({ ...n, id: String(n.id) })),

@@ -9,12 +9,16 @@ interface AlternateRouteProps {
 }
 
 export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierList }) => {
-  const [selectedSupplier, setSelectedSupplier] = useState('sup_tsmc');
+  const [selectedSupplier, setSelectedSupplier] = useState(supplierList?.[0]?.id || '');
   const [routeData, setRouteData] = useState<any>(null);
   const [loading, setLoading] = useState(false);
   const [showModal, setShowModal] = useState(false);
 
   const fetchAlternateRoutes = async (supplierId: string) => {
+    if (!supplierId) {
+      setRouteData(null);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch(`/api/alternate-routes?supplierId=${supplierId}`);
@@ -28,14 +32,23 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
   };
 
   useEffect(() => {
-    fetchAlternateRoutes(selectedSupplier);
-  }, []);
+    if (supplierList && supplierList.length > 0) {
+      const defaultId = supplierList[0].id;
+      setSelectedSupplier(defaultId);
+      fetchAlternateRoutes(defaultId);
+    } else {
+      setSelectedSupplier('');
+      setRouteData(null);
+    }
+  }, [supplierList]);
 
   const handleSelectChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const val = e.target.value;
     setSelectedSupplier(val);
     fetchAlternateRoutes(val);
   };
+
+  const hasSuppliers = Boolean(supplierList && supplierList.length > 0);
 
   return (
     <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 shadow-xl backdrop-blur-sm">
@@ -69,16 +82,17 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
           <select
             value={selectedSupplier}
             onChange={handleSelectChange}
-            className="bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none transition"
+            disabled={!hasSuppliers}
+            className="bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none transition disabled:opacity-50"
           >
-            {supplierList && supplierList.length > 0 ? (
+            {hasSuppliers ? (
               supplierList.map((sup) => (
                 <option key={sup.id} value={sup.id}>
-                  {sup.name} ({sup.country})
+                  {sup.name} ({sup.country || 'Global'})
                 </option>
               ))
             ) : (
-              <option value="sup_tsmc">TSMC Silicon Foundry</option>
+              <option value="">(No Suppliers in Database)</option>
             )}
           </select>
         </div>
@@ -91,7 +105,7 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
             Executing Graph Path Finding in CognoDB...
           </p>
         </div>
-      ) : routeData ? (
+      ) : hasSuppliers && routeData ? (
         <div className="mt-6 space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 bg-emerald-950/20 border border-emerald-900/40 rounded-xl">
             <div>
@@ -170,8 +184,12 @@ export const AlternateRouteFinder: React.FC<AlternateRouteProps> = ({ supplierLi
           </div>
         </div>
       ) : (
-        <div className="py-12 text-center text-slate-500">
-          <p className="text-sm">Select a supplier to find graph fallback routes.</p>
+        <div className="py-16 text-center space-y-3">
+          <AlertCircle className="w-10 h-10 text-slate-600 mx-auto" />
+          <h3 className="text-sm font-bold text-slate-300">Graph Database is Empty</h3>
+          <p className="text-xs text-slate-400 max-w-md mx-auto">
+            There are no supplier nodes in the database to search for alternate routes. Click <strong>"Toggle / Seed Graph Data"</strong> in the top header bar to populate sample supply chain graph data or add custom nodes in the <strong>Graph Studio</strong> tab!
+          </p>
         </div>
       )}
 

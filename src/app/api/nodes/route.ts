@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { executeQuery } from '@/lib/neo4j';
 import { MOCK_GRAPH_DATA } from '@/lib/mockData';
 
+const ALLOWED_LABELS = new Set(['Supplier', 'Component', 'Facility', 'ProductLine']);
+
 // CREATE / UPDATE a node
 export async function POST(req: NextRequest) {
   try {
@@ -14,6 +16,11 @@ export async function POST(req: NextRequest) {
 
     const cleanId = String(id).trim();
     const cleanLabel = String(label).trim();
+
+    if (!ALLOWED_LABELS.has(cleanLabel)) {
+      return NextResponse.json({ error: `Invalid label: ${cleanLabel}` }, { status: 400 });
+    }
+
     const props = { ...properties, id: cleanId };
 
     // Merge/upsert node in Cypher using $cleanId

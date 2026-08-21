@@ -5,12 +5,18 @@ import { MOCK_GRAPH_DATA } from '@/lib/mockData';
 
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const supplierId = searchParams.get('supplierId') || 'sup_tsmc';
+  const supplierId = searchParams.get('supplierId');
 
-  const result = await executeQuery(CYPHER_QUERIES.FIND_ALTERNATE_SUPPLIERS, { supplierId });
+  const result = await executeQuery(CYPHER_QUERIES.FIND_ALTERNATE_SUPPLIERS, { supplierId: supplierId || '' });
 
-  if (result.isMock || result.error || !result.records.length) {
-    // Fallback logic for mock mode
+  if (result.isMock) {
+    if (!supplierId || !MOCK_GRAPH_DATA.nodes.some((n) => n.id === supplierId)) {
+      return NextResponse.json({
+        isMock: true,
+        data: null,
+      });
+    }
+
     const supplier = MOCK_GRAPH_DATA.nodes.find((n) => n.id === supplierId);
     const backupNodes = MOCK_GRAPH_DATA.nodes.filter(
       (n) => n.label === 'Supplier' && n.id !== supplierId
@@ -37,6 +43,6 @@ export async function GET(req: NextRequest) {
 
   return NextResponse.json({
     isMock: false,
-    data: result.records[0],
+    data: result.records[0] || null,
   });
 }

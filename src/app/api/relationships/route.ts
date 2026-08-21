@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { executeQuery } from '@/lib/neo4j';
 import { MOCK_GRAPH_DATA } from '@/lib/mockData';
 
+const ALLOWED_REL_TYPES = new Set(['SUPPLIES', 'USED_IN', 'DELIVERED_TO', 'BACKUP_FOR']);
+
 // CREATE a relationship between two nodes
 export async function POST(req: NextRequest) {
   try {
@@ -15,6 +17,10 @@ export async function POST(req: NextRequest) {
     const cleanFromId = String(fromId).trim();
     const cleanToId = String(toId).trim();
     const cleanType = String(type).trim().toUpperCase();
+
+    if (!ALLOWED_REL_TYPES.has(cleanType)) {
+      return NextResponse.json({ error: `Invalid relationship type: ${cleanType}` }, { status: 400 });
+    }
 
     const cypher = `
       MATCH (a), (b)
@@ -64,6 +70,10 @@ export async function DELETE(req: NextRequest) {
     const cleanFromId = String(fromId).trim();
     const cleanToId = String(toId).trim();
     const cleanType = String(type).trim().toUpperCase();
+
+    if (!ALLOWED_REL_TYPES.has(cleanType)) {
+      return NextResponse.json({ error: `Invalid relationship type: ${cleanType}` }, { status: 400 });
+    }
 
     const cypher = `
       MATCH (a)-[r:${cleanType}]->(b)

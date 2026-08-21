@@ -18,7 +18,7 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
   loading,
 }) => {
   const [selectedSupplier, setSelectedSupplier] = useState(
-    data?.supplierId || supplierList?.[0]?.id || 'sup_tsmc'
+    data?.supplierId || supplierList?.[0]?.id || ''
   );
   const [showModal, setShowModal] = useState(false);
 
@@ -28,6 +28,7 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
     onSimulate(val);
   };
 
+  const hasData = Boolean(data && supplierList && supplierList.length > 0);
   const revenueAtRisk = data?.totalMonthlyRevenueAtRisk || 0;
   const affectedComps = data?.affectedComponents || [];
   const impactedProds = data?.impactedProductLines || [];
@@ -66,16 +67,17 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
           <select
             value={selectedSupplier}
             onChange={handleSelectChange}
-            className="bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none transition"
+            disabled={!supplierList || supplierList.length === 0}
+            className="bg-slate-800 border border-slate-700 text-slate-200 text-sm rounded-lg px-3 py-2 font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none transition disabled:opacity-50"
           >
             {supplierList && supplierList.length > 0 ? (
               supplierList.map((sup) => (
                 <option key={sup.id} value={sup.id}>
-                  {sup.name} ({sup.country}) - Risk: {sup.riskRating}/10
+                  {sup.name} ({sup.country || 'Global'}) - Risk: {sup.riskRating || 0}/10
                 </option>
               ))
             ) : (
-              <option value="sup_tsmc">TSMC Silicon Foundry (Taiwan)</option>
+              <option value="">(No Suppliers in Database)</option>
             )}
           </select>
         </div>
@@ -88,7 +90,7 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
             Calculating Multi-Hop Outage Impact in CognoDB...
           </p>
         </div>
-      ) : data ? (
+      ) : hasData ? (
         <div className="mt-6 space-y-6">
           {/* Key Metric Highlights */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -114,7 +116,7 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
                   Single-Source Bottlenecks
                 </p>
                 <p className="text-2xl font-extrabold text-white mt-1">
-                  {data.singleSourceVulnerabilitiesCount || 0} Components
+                  {data?.singleSourceVulnerabilitiesCount || 0} Components
                 </p>
               </div>
               <div className="p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg text-amber-400">
@@ -175,6 +177,11 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
                       </span>
                     </div>
                   ))}
+                  {affectedComps.length === 0 && (
+                    <p className="text-xs text-slate-500 italic py-2 text-center">
+                      No component disruptions
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -202,7 +209,7 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
                   ))}
                   {affectedFacs.length === 0 && (
                     <p className="text-xs text-slate-500 italic py-2 text-center">
-                      No facility disruptions detected
+                      No facility disruptions
                     </p>
                   )}
                 </div>
@@ -230,15 +237,23 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
                       </span>
                     </div>
                   ))}
+                  {impactedProds.length === 0 && (
+                    <p className="text-xs text-slate-500 italic py-2 text-center">
+                      No product lines impacted
+                    </p>
+                  )}
                 </div>
               </div>
             </div>
           </div>
         </div>
       ) : (
-        <div className="py-12 text-center">
-          <AlertCircle className="w-8 h-8 text-slate-500 mx-auto mb-2" />
-          <p className="text-sm text-slate-400">Select a supplier above to run the analysis.</p>
+        <div className="py-16 text-center space-y-3">
+          <AlertCircle className="w-10 h-10 text-slate-600 mx-auto" />
+          <h3 className="text-sm font-bold text-slate-300">Graph Database is Empty</h3>
+          <p className="text-xs text-slate-400 max-w-md mx-auto">
+            There are no supplier nodes in the database to simulate. Click <strong>"Toggle / Seed Graph Data"</strong> in the top header bar to populate sample supply chain graph data or add custom suppliers in the <strong>Graph Studio</strong> tab!
+          </p>
         </div>
       )}
 
