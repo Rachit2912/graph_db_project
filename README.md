@@ -1,93 +1,69 @@
-# CognoDB Cloud Graph Database Application Suite (4 Complete Standalone Projects)
+# CognoDB Cloud Graph Database Flagship Application Suite
 
 [![Powered by CognoDB](https://img.shields.io/badge/Database-CognoDB_Cloud-indigo.svg)](https://console.cognodb.com/)
 [![Protocol](https://img.shields.io/badge/Protocol-openCypher_/_Bolt-blue.svg)](https://opencypher.org/)
 
-This repository contains **4 complete, production-grade standalone graph applications** backed by **CognoDB Cloud** using **openCypher**. Each project addresses a real-world problem where graph databases genuinely outperform relational SQL databases.
+This repository contains **2 production-grade standalone graph applications** backed by **CognoDB Cloud** using **openCypher**. Each application addresses a real-world problem where graph databases genuinely outperform relational SQL databases.
 
 ---
 
-## 📁 Repository Structure & Projects Overview
+## 📁 Repository Structure
 
 ```
 .
 ├── projects/
-│   ├── 1. resiligraph-ai/                 # Supply Chain Risk & Outage Blast Radius Simulator
-│   ├── 2. cyclic-dependency-finder/      # Codebase AST Circular Dependency Detector (CLI + Web)
-│   ├── 3. skillpath/                     # Career Skill-Gap Navigator & Shortest Learning Path
-│   └── 4. cybersec-vulnerability-engine/ # Multi-Tier Package Vulnerability Blast Engine (CLI + Web)
+│   ├── 1. resiligraph-ai/     # Autonomous Supply Chain Risk & Outage Blast Radius Simulator + CRUD Studio
+│   └── 2. skillpath/          # Resume Parser, Career Skill-Gap Navigator & Role Requirement CRUD
 └── README.md
 ```
 
 ---
 
-## 🚀 Quick Summary of the 4 Standalone Projects
+## 🚀 Flagship Project 1: Resiligraph AI (Supply Chain Risk & Outage Simulator)
 
-### Project 1: Resiligraph AI (Supply Chain Risk Engine)
-- **Folder:** `projects/resiligraph-ai`
-- **Domain:** High-Tech Hardware & Autonomous Supply Chains
-- **What it does:** Simulates multi-hop supplier failure blast radius, detects single-source component bottlenecks using degree centrality, and discovers alternate supplier backup routes.
-- **Stack:** Next.js 16, TypeScript, Tailwind CSS, CognoDB / Neo4j Driver.
-- **How to Run:**
-  ```bash
-  cd projects/resiligraph-ai
-  npm install
-  npm run seed # Seeds CognoDB Cloud
-  npm run dev  # Opens http://localhost:3000
-  ```
+### 1. Overview & Domain
+Designed for advanced manufacturing, microelectronics, and autonomous hardware enterprise operations (e.g., Apple, Tesla, or drone manufacturers).
 
----
+### 2. Key Features & CRUD Studio
+- **Multi-Hop Failure Blast Radius Simulation:** Evaluates 3-hop downstream impacts (`Supplier -> Component -> Facility -> ProductLine -> Revenue`) to quantify monthly revenue at risk during an outage.
+- **Single-Point Bottleneck Discovery:** Uses Cypher degree centrality queries to find single-sourced components with high product dependency degree.
+- **Alternate Route Discovery:** Discovers graph-connected backup suppliers using pathfinding (`MATCH (alt:Supplier)-[:BACKUP_FOR|SUPPLIES]->(c)`).
+- **Interactive Graph Entity & Relationship CRUD Studio:** Live openCypher UI allowing users to dynamically create, edit, or delete Suppliers, Components, Facilities, ProductLines, and Relationships.
 
-### Project 2: Cyclic Dependency Finder (Developer Build Guard)
-- **Folder:** `projects/cyclic-dependency-finder`
-- **Domain:** Software Engineering & Code Base Quality / CI
-- **What it does:** Scans JavaScript/TypeScript module import ASTs, detects circular dependency loops (`A -> B -> C -> A`) that break production builds using openCypher cycle detection (`MATCH path = (m:Module)-[:DEPENDS_ON*1..8]->(m)`), and displays interactive fix recommendations in a web dashboard.
-- **Stack:** Node.js CLI (`npx check-cycles`), Light HTTP Dashboard, CognoDB Driver.
-- **How to Run & Test:**
-  ```bash
-  cd projects/cyclic-dependency-finder
-  npm install
-  npx check-cycles   # Runs AST CLI scanner
-  npm run seed       # Seeds CognoDB Cloud
-  npm start          # Opens http://localhost:3001
-  ```
+### 3. How to Run Locally
+```bash
+cd projects/resiligraph-ai
+npm install
+npm run seed  # Seeds CognoDB Cloud
+npm run dev   # Opens http://localhost:3000
+```
 
 ---
 
-### Project 3: SkillPath AI (Career Skill-Gap Navigator)
-- **Folder:** `projects/skillpath`
-- **Domain:** EdTech & Career Navigation
-- **What it does:** Analyzes job-seeker skills against target career role requirements, calculates skill match %, and discovers the **shortest prerequisite learning path** using openCypher `shortestPath` algorithms.
-- **Stack:** Next.js 16, TypeScript, Tailwind CSS, CognoDB Driver.
-- **How to Run & Test:**
-  ```bash
-  cd projects/skillpath
-  npm install
-  npm run seed       # Seeds CognoDB Cloud
-  npm run build && npm start # Opens http://localhost:3000
-  ```
+## 🚀 Flagship Project 2: SkillPath AI (Career Skill-Gap Navigator)
 
----
+### 1. Overview & Domain
+An EdTech & career navigation engine designed for job seekers and HR tech platforms.
 
-### Project 4: CyberSec Vulnerability Engine (Package Auditor)
-- **Folder:** `projects/cybersec-vulnerability-engine`
-- **Domain:** Cybersecurity & Open-Source Software Audit (Snyk / Dependabot style)
-- **What it does:** Scans `package-lock.json` dependency trees, queries CognoDB Cloud for nested CVE security exploits, and shows production microservices exposed up to 6 hops deep.
-- **Stack:** Node.js CLI (`npx scan-vulnerabilities`), Light HTTP Audit Dashboard, CognoDB Driver.
-- **How to Run & Test:**
-  ```bash
-  cd projects/cybersec-vulnerability-engine
-  npm install
-  npx scan-vulnerabilities package-lock.json  # Runs CLI Scanner
-  npm run seed                                # Seeds CognoDB Cloud
-  npm start                                   # Opens http://localhost:3002
-  ```
+### 2. Key Features & Resume Parser / CRUD Studio
+- **Resume Parser & Skill Extractor:** Uploads / pastes candidate CVs, extracts keywords, normalizes skills, and updates candidate graph profile.
+- **Manual Candidate Skill Tag Manager:** Allows candidates to add/remove skill tags dynamically.
+- **Role Requirement CRUD Studio:** Allows recruiters or administrators to create new job roles, benchmark salaries, and add or delete required skills for any role.
+- **Shortest Learning Path Discovery:** Calculates skill match % and executes openCypher `shortestPath` algorithms (`MATCH p = shortestPath((currentSkill)-[:PREREQUISITE_FOR|ENABLES*..5]->(targetSkill))`) to map prerequisite course chains.
+
+### 3. How to Run Locally
+```bash
+cd projects/skillpath
+npm install
+npm run seed  # Seeds CognoDB Cloud
+npm run build && npm start # Opens http://localhost:3000
+```
 
 ---
 
 ## 🔑 Environment Setup for CognoDB Cloud
 
-All 4 projects read standard CognoDB Cloud credentials from `.env` or `.env.local`:
+All projects read standard CognoDB Cloud credentials from `.env` or `.env.local`:
 
 ```env
 COGNO_DB_URI=bolt+s://<instance-id>.databases.cognodb.cloud
@@ -95,4 +71,4 @@ COGNO_DB_USER=cognodb
 COGNO_DB_PASSWORD=your-saved-cognodb-password
 ```
 
-*(Note: All 4 projects include graceful fallback drivers—if database credentials are omitted or unreachable, they run smoothly in local demonstration mode using mock graph datasets!)*
+*(Note: Both projects include graceful fallback drivers—if database credentials are omitted or unreachable, they run smoothly in local demonstration mode using mock graph datasets!)*

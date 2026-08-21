@@ -6,20 +6,20 @@ import { BlastRadiusSimulator } from '@/components/BlastRadiusSimulator';
 import { BottleneckAnalyzer } from '@/components/BottleneckAnalyzer';
 import { AlternateRouteFinder } from '@/components/AlternateRouteFinder';
 import { TopologyVisualizer } from '@/components/TopologyVisualizer';
+import { GraphStudio } from '@/components/GraphStudio';
 import {
   AlertOctagon,
   AlertTriangle,
   Compass,
   Network,
   Database,
-  ArrowRight,
-  ShieldCheck,
+  Edit3,
   CheckCircle2,
   Info,
 } from 'lucide-react';
 
 export default function Dashboard() {
-  const [activeTab, setActiveTab] = useState<'blast' | 'bottleneck' | 'route' | 'topology'>('blast');
+  const [activeTab, setActiveTab] = useState<'blast' | 'bottleneck' | 'route' | 'topology' | 'crud'>('blast');
   const [health, setHealth] = useState<any>({ connected: false, isMock: true, nodeCount: 0, relationshipCount: 0 });
   const [seeding, setSeeding] = useState(false);
   const [seedMessage, setSeedMessage] = useState<string | null>(null);
@@ -189,6 +189,18 @@ export default function Dashboard() {
             <Network className="w-4 h-4 text-indigo-400" />
             <span>CognoDB Graph Topology Map</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab('crud')}
+            className={`flex items-center space-x-2 px-4 py-2.5 rounded-xl text-xs font-bold transition duration-150 ${
+              activeTab === 'crud'
+                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
+                : 'bg-slate-900 text-slate-400 hover:bg-slate-800 hover:text-slate-200 border border-slate-800'
+            }`}
+          >
+            <Edit3 className="w-4 h-4 text-amber-400" />
+            <span>Graph Studio & Entity CRUD</span>
+          </button>
         </div>
 
         {/* Tab Content Display */}
@@ -210,6 +222,16 @@ export default function Dashboard() {
         )}
 
         {activeTab === 'topology' && <TopologyVisualizer />}
+
+        {activeTab === 'crud' && (
+          <GraphStudio
+            onGraphUpdated={() => {
+              fetchHealth();
+              fetchBlastRadius('sup_tsmc');
+              fetchBottlenecks();
+            }}
+          />
+        )}
 
         {/* Architectural Insight Section */}
         <section className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-4">
