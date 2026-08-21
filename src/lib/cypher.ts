@@ -115,21 +115,26 @@ export const CYPHER_QUERIES = {
   `,
 
   FIND_ALTERNATE_SUPPLIERS: `
-    MATCH (s:Supplier {id: $supplierId})-[:SUPPLIES]->(c:Component)
-    MATCH (alt:Supplier)-[:SUPPLIES|BACKUP_FOR*1..2]->(c)
-    WHERE alt.id <> $supplierId
+    MATCH (s:Supplier {id: $supplierId})
+    OPTIONAL MATCH (s)-[:SUPPLIES]->(c:Component)
+    OPTIONAL MATCH (alt1:Supplier)-[:SUPPLIES]->(c) WHERE alt1.id <> $supplierId
+    OPTIONAL MATCH (alt2:Supplier)-[:BACKUP_FOR]->(s)
+
+    WITH s, c, collect(DISTINCT alt1) + collect(DISTINCT alt2) AS rawBackups
+    UNWIND rawBackups AS alt
+    WITH s, c, alt WHERE alt IS NOT NULL AND alt.id <> $supplierId
+
     RETURN
       s.id AS failedSupplierId,
       s.name AS failedSupplierName,
-      c.id AS componentId,
-      c.name AS componentName,
+      coalesce(c.name, 'Primary Supply Route') AS affectedComponent,
       collect(DISTINCT {
         supplierId: alt.id,
         supplierName: alt.name,
-        country: alt.country,
-        riskRating: alt.riskRating,
-        leadTimeDays: alt.leadTimeDays,
-        capacityAvailable: alt.capacityAvailable
+        country: coalesce(alt.country, 'Global'),
+        riskRating: coalesce(alt.riskRating, 5.0),
+        leadTimeDays: coalesce(alt.leadTimeDays, 45),
+        capacityAvailable: coalesce(alt.capacityAvailable, 15000)
       }) AS backupSuppliers
   `,
 

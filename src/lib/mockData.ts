@@ -22,6 +22,51 @@ export const MOCK_GRAPH_DATA: MockGraphData = {
 };
 
 // Fallback logic when CognoDB instance is unreachable
+export function getMockAlternateRoutes(supplierId: string) {
+  const supplier = MOCK_GRAPH_DATA.nodes.find((n) => n.id === supplierId);
+  if (!supplier) return null;
+
+  // Direct BACKUP_FOR suppliers (e.g. alt -> supplier)
+  const directBackups = MOCK_GRAPH_DATA.relationships
+    .filter((r) => r.target === supplierId && r.type === 'BACKUP_FOR')
+    .map((r) => MOCK_GRAPH_DATA.nodes.find((n) => n.id === r.source)?.properties)
+    .filter(Boolean);
+
+  // Components supplied by target supplier
+  const compIds = MOCK_GRAPH_DATA.relationships
+    .filter((r) => r.source === supplierId && r.type === 'SUPPLIES')
+    .map((r) => r.target);
+
+  const comp = MOCK_GRAPH_DATA.nodes.find((n) => compIds.includes(n.id));
+
+  // Component backup suppliers
+  const compBackups = MOCK_GRAPH_DATA.relationships
+    .filter((r) => compIds.includes(r.target) && r.type === 'SUPPLIES' && r.source !== supplierId)
+    .map((r) => MOCK_GRAPH_DATA.nodes.find((n) => n.id === r.source)?.properties)
+    .filter(Boolean);
+
+  const combined = [...directBackups, ...compBackups].reduce((acc: any[], item: any) => {
+    if (item && !acc.some((x) => x.id === item.id)) {
+      acc.push(item);
+    }
+    return acc;
+  }, []);
+
+  return {
+    failedSupplierId: supplier.id,
+    failedSupplierName: supplier.properties.name,
+    affectedComponent: comp?.properties?.name || 'Primary Supply Route',
+    backupSuppliers: combined.map((b) => ({
+      supplierId: b.id,
+      supplierName: b.name,
+      country: b.country || 'Global',
+      riskRating: b.riskRating || 5.0,
+      leadTimeDays: b.leadTimeDays || 45,
+      capacityAvailable: b.capacityAvailable || 15000,
+    })),
+  };
+}
+
 export function getMockBlastRadius(supplierId: string) {
   const supplier = MOCK_GRAPH_DATA.nodes.find((n) => n.id === supplierId);
   if (!supplier) return null;
