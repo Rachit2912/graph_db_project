@@ -14,3 +14,4 @@ yarn-error.log*
 dev.log
 projects/**/node_modules/
 projects/**/.next/
+docs/demo_video.mp4

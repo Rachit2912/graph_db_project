@@ -11,6 +11,25 @@ It models microelectronics and autonomous hardware supply networks to perform re
 
 ---
 
+## 🚀 Try Supply Lens
+
+<p align="center">
+  <a href="https://supply-lens-topaz.vercel.app/">
+    <img src="https://img.shields.io/badge/🌐%20LIVE%20DEMO-Supply%20Lens-4F46E5?style=for-the-badge" alt="Live Demo">
+  </a>
+<a href="https://drive.google.com/file/d/1VhFBxXl1o3cCcpNIpGkBcobj6Ewfes9i/view?usp=sharing">
+  <img src="https://img.shields.io/badge/▶%20WATCH%20DEMO-4--5%20min-111827?style=for-the-badge" alt="Watch Demo">
+</a>
+</p>
+
+<p align="center">
+<strong><a href="https://supply-lens-topaz.vercel.app/">🌐 Live SaaS Demo</a></strong>
+&nbsp;&nbsp;•&nbsp;&nbsp;
+<strong><a href="https://drive.google.com/file/d/1VhFBxXl1o3cCcpNIpGkBcobj6Ewfes9i/view?usp=sharing">▶ Product Walkthrough</a></strong>
+</p>
+
+---
+
 ## 1. Simple Domain Primer for Developers
 
 If you are unfamiliar with supply chains, think of a modern tech company (like Apple, Tesla, or a defense drone manufacturer) as a connected graph of parts, suppliers, assembly factories, and product lines:
@@ -132,6 +151,17 @@ To deploy this Next.js application to cloud hosting (e.g., **Vercel**):
 **Live Demo URL:** https://supply-lens-topaz.vercel.app/
 
 ---
+
+## 🎥 Product Demo
+
+The walkthrough covers the complete Supply Lens workflow:
+
+**Supplier outage simulation → downstream impact analysis → bottleneck detection → alternative supplier discovery → live graph CRUD → CognoDB persistence**
+
+[▶ Watch the 4–5 minute product demo](https://drive.google.com/file/d/1VhFBxXl1o3cCcpNIpGkBcobj6Ewfes9i/view?usp=sharing)
+
+---
+
 
 ## 5. Application UI Screenshots
 
@@ -310,31 +340,56 @@ Now navigate through the application tabs to see how CognoDB Cloud evaluates you
 
 ## 7. Project Architecture
 
-```
+```text
+Supply_Lens/
+│
 ├── docs/
-│   └── screenshots/              # UI application view screenshots
+│   ├── demo.mp4                         # Product walkthrough
+│   └── screenshots/                     # UI screenshots
+│       ├── outage_simulator.png
+│       ├── topology_view.png
+│       ├── bottleneck_analyzer.png
+│       ├── alternate_routes.png
+│       └── graph_studio.png
+│
+├── scripts/
+│   └── seed.js                           # Realistic graph seed data
+│
 ├── src/
 │   ├── app/
-│   │   ├── page.tsx               # Main Studio Dashboard & Tab Navigation
-│   │   ├── about/page.tsx         # About Us & Graph Database Architecture vs SQL
-│   │   └── api/                   # Parameterized openCypher Endpoints
-│   │       ├── health/            # CognoDB connection check & node counts
-│   │       ├── blast-radius/      # Downstream outage cascade traversal
-│   │       ├── bottlenecks/       # Degree centrality query
-│   │       ├── alternate-routes/  # Fallback supplier pathfinding
-│   │       ├── topology/          # Graph nodes & relationships dump
-│   │       ├── nodes/             # Node CRUD endpoint
-│   │       ├── relationships/     # Relationship CRUD endpoint
-│   │       └── seed/              # Seed toggle & clearAll endpoint
-│   ├── components/                # React UI Components
-│   │   ├── Header.tsx             # Header bar with connection status & dark/light theme toggle
+│   │   ├── page.tsx                     # Main dashboard & tab navigation
+│   │   ├── about/
+│   │   │   └── page.tsx                 # Graph DB architecture vs SQL
+│   │   │
+│   │   └── api/
+│   │       ├── health/                  # CognoDB health + graph counts
+│   │       ├── blast-radius/            # Downstream outage traversal
+│   │       ├── bottlenecks/             # Single-source bottleneck analysis
+│   │       ├── alternate-routes/         # Backup supplier pathfinding
+│   │       ├── topology/                # Nodes + relationships for topology
+│   │       ├── nodes/                   # Node CRUD
+│   │       ├── relationships/           # Relationship CRUD
+│   │       └── seed/                    # Seed / clear graph data
+│   │
+│   ├── components/
+│   │   ├── Header.tsx                   # Header + DB connection status
 │   │   ├── BlastRadiusSimulator.tsx
 │   │   ├── BottleneckAnalyzer.tsx
 │   │   ├── AlternateRouteFinder.tsx
 │   │   ├── TopologyVisualizer.tsx
 │   │   ├── GraphStudio.tsx
 │   │   └── ConceptModal.tsx
+│   │
 │   └── lib/
-│       ├── neo4j.ts               # Official neo4j-driver connection manager
-│       └── cypher.ts              # Cypher query functions & mock fallback engine
-```
+│       ├── neo4j.ts                     # CognoDB / neo4j-driver connection
+│       └── cypher.ts                    # Parameterized Cypher query layer
+│       └── mockData.ts                    # mock data utils
+│
+├── .env.example                         # Environment variable template
+├── .gitignore
+├── package.json
+├── package-lock.json
+├── next.config.ts
+├── tsconfig.json
+├── postcss.config.mjs
+└── README.md
