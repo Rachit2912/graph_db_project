@@ -7,16 +7,22 @@
 
 **GraphResilience AI** is an enterprise supply chain risk management application built on **CognoDB Cloud** using **openCypher** over the Bolt protocol (Bolt 5.0–5.4).
 
-It models microelectronics and autonomous hardware supply networks to perform real-time **multi-hop failure blast radius simulation**, **single-source bottleneck discovery**, **dynamic backup route discovery**, and **live graph entity/relationship CRUD management**.
+It models microelectronics and autonomous hardware supply networks to perform real-time **downstream failure blast radius simulation**, **single-source bottleneck discovery**, **dynamic backup route discovery**, and **live graph entity/relationship CRUD management**.
 
 ---
 
 ## 1. Simple Domain Primer for Developers
 
-If you are unfamiliar with supply chains, think of a modern tech company (like Apple, Tesla, or a defense drone manufacturer) as a connected graph of parts, suppliers, and assembly factories:
+If you are unfamiliar with supply chains, think of a modern tech company (like Apple, Tesla, or a defense drone manufacturer) as a connected graph of parts, suppliers, assembly factories, and product lines:
 
-```
-[Apex Microelectronics in Taiwan] ──(SUPPLIES)──> [Titan Flight Controller] ──(USED_IN)──> [Defense Sentinel Drone]
+```mermaid
+graph LR
+    Supplier[Supplier] -- SUPPLIES --> Component[Component]
+    Component -- USED_IN --> ProductLine[ProductLine]
+    Component -- REQUIRED_AT --> Facility[Facility]
+    Facility -- PRODUCES --> ProductLine
+    Supplier -- BACKUP_FOR --> Supplier
+    Supplier -- SUPPLIES_EQUIPMENT_TO --> Supplier
 ```
 
 - **Node Entities:**
@@ -52,22 +58,22 @@ In a graph database like CognoDB, data is stored exactly the way we draw it on a
 
 To make this application easy for anyone to understand, here is a plain-English explanation of the core concepts and queries used under the hood:
 
-### 1. What is "Multi-Hop"?
-Think of a "hop" as jumping from one step to the next in a chain:
-- **Hop 0:** The Supplier (`Apex Microelectronics`)
-- **Hop 1:** The Part made by that supplier (`Titan Flight Microcontroller`)
-- **Hop 2:** The Factory where the part is required (`Bavaria Assembly Gigafactory`)
-- **Hop 3:** The Finished Drone sold for revenue (`Defense Sentinel Recon Drone`)
+### 1. What is Graph Traversal & Parallel Branching?
+When analyzing supply chain disruption, an outage originates at a **Supplier** and traverses downstream through the graph in distinct stages:
+- **Affected Components:** The parts directly supplied by the impacted vendor via `SUPPLIES`.
+- **Parallel Branch A — Affected Facilities:** Factories that require those components via `REQUIRED_AT`.
+- **Parallel Branch B — Impacted Product Lines:** Finished goods that utilize those components via `USED_IN`.
+- **Monthly Revenue Exposure:** The total monthly revenue associated with impacted product lines. (Associated product revenue. Actual loss depends on recovery and alternate supply.)
 
-In a graph database, a **Multi-Hop query** means starting at a supplier and following the connected arrows 2 or 3 steps down the line to see everything that gets impacted.
+Because Facilities (`REQUIRED_AT`) and Product Lines (`USED_IN`) branch independently off Affected Components, they are parallel impact categories rather than sequential steps.
 
 ### 2. What is "Failure Blast Radius"?
-Just like throwing a stone into water creates ripples that spread outward, when a supplier factory shuts down, the damage creates a ripple effect down the supply chain. The **Blast Radius** measures how far that damage spreads—calculating every part that gets delayed, every factory that freezes production, and the total monthly revenue lost.
+Just like throwing a stone into water creates ripples that spread outward, when a supplier factory shuts down, the damage creates a ripple effect down the supply chain. The **Blast Radius** measures how far that damage spreads—calculating every part directly supplied, every facility that requires it, every product line affected, and the total monthly revenue exposed.
 
 ### 3. Key openCypher Queries in the Code
 All database calls use parameterized **openCypher** via the official `neo4j-driver`:
 
-- **Blast Radius Query:** Follows connection arrows 3 hops downstream from a failing supplier to sum total lost revenue.
+- **Blast Radius Query:** Traverses graph connections downstream from a failing supplier across parallel `REQUIRED_AT` (Facility) and `USED_IN` (ProductLine) branches to calculate single-source vulnerabilities and total revenue exposure.
 - **Single-Point Bottleneck Query:** Finds critical parts that multiple products rely on, but only 1 supplier manufactures.
 - **Backup Route Query:** Searches for connected alternate vendors linked via `BACKUP_FOR` relationships.
 - **Graph Studio CRUD Query:** Uses openCypher `MERGE` and `DETACH DELETE` to let you add, update, or remove nodes and connection lines live on the map.
@@ -241,12 +247,13 @@ Now navigate through the application tabs to see how CognoDB Cloud evaluates you
 #### 2. Supplier Outage Impact Simulator Tab
 - **Action:** Select `Apex Microelectronics Ltd` in the **Select Supplier** dropdown.
 - **Results Explained (Why this happens):**
-  - **Monthly Revenue Exposed = $12.00M:** Why? Because CognoDB executed a 3-hop openCypher traversal `(sup_apex)-[:SUPPLIES]->(comp_titan_mcu)-[:USED_IN]->(prod_sentinel_drone)`. It identified that stopping Apex immediately starves the `Titan Flight Microcontroller`, which halts the `$12.00M/month` Sentinel Drone line.
+  - **Monthly Revenue Exposed = $12.00M:** Associated monthly revenue for impacted product lines. (Actual loss depends on recovery and alternate supply.)
   - **Single-Source Bottlenecks = 1 Component:** Why? Because `Titan Flight Microcontroller` is currently supplied exclusively by Apex.
-  - **Multi-Hop Traversal Breakdown:**
-    - *Hop 1 (Direct Supply):* `Titan Flight Microcontroller` & `Solid-State Radar Sensor`
-    - *Hop 2 (Factories Affected):* `Bavaria Robotics Gigafactory` in Germany stops assembly due to missing parts.
-    - *Hop 3 (Revenue Impact):* `Defense Sentinel Recon Drone` ($12.00M/month exposed).
+  - **Graph Impact Breakdown:**
+    - **Affected Components:** `Titan Flight Microcontroller` (single-sourced) & `Solid-State Radar Sensor` (supplied directly via `SUPPLIES`).
+    - **Affected Facilities (Parallel Branch A):** `Bavaria Robotics Gigafactory` in Germany requires `Titan Flight Microcontroller` via `REQUIRED_AT`.
+    - **Impacted Product Lines (Parallel Branch B):** `Defense Sentinel Recon Drone` uses `Titan Flight Microcontroller` via `USED_IN`.
+    - **Monthly Revenue Exposure Metric:** `$12.00M/month` total revenue associated with the `Defense Sentinel Recon Drone` line.
 
 #### 3. Single-Point Bottleneck Detector Tab
 - **Action:** Click this tab to view degree centrality metrics.
@@ -271,7 +278,7 @@ Now navigate through the application tabs to see how CognoDB Cloud evaluates you
 │   │   ├── about/page.tsx         # About Us & Graph Database Architecture vs SQL
 │   │   └── api/                   # Parameterized openCypher Endpoints
 │   │       ├── health/            # CognoDB connection check & node counts
-│   │       ├── blast-radius/      # Multi-hop outage cascade traversal
+│   │       ├── blast-radius/      # Downstream outage cascade traversal
 │   │       ├── bottlenecks/       # Degree centrality query
 │   │       ├── alternate-routes/  # Fallback supplier pathfinding
 │   │       ├── topology/          # Graph nodes & relationships dump
