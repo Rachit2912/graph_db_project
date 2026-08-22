@@ -129,7 +129,7 @@ To deploy this Next.js application to cloud hosting (e.g., **Vercel**):
    - `COGNO_DB_PASSWORD` (your saved CognoDB password)
 3. **Database Availability:** Ensure your free CognoDB instance remains active in the console so live Cypher queries execute against cloud data.
 
-*(Live Demo URL: <!-- DEMO_URL: to be added after deployment -->)*
+**Live Demo URL:** https://supply-lens-topaz.vercel.app/
 
 ---
 
