@@ -21,7 +21,7 @@ export interface ComponentNode {
   sku: string;
   category: string;
   criticality: 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW';
-  singleSourced: boolean;
+  singleSourced: boolean; // Calculated result field, NOT stored property
   unitCost: number;
 }
 
@@ -55,7 +55,7 @@ export const CYPHER_QUERIES = {
     MATCH (s:Supplier {id: $supplierId})
     OPTIONAL MATCH (s)-[:SUPPLIES]->(c:Component)
     OPTIONAL MATCH (c)-[:USED_IN|DEPENDS_ON]->(p:ProductLine)
-    OPTIONAL MATCH (c)-[:DELIVERED_TO]->(f:Facility)
+    OPTIONAL MATCH (c)-[:REQUIRED_AT]->(f:Facility)
 
     WITH s,
          collect(DISTINCT c) AS components,

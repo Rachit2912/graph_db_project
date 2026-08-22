@@ -13,12 +13,12 @@ export const SEED_NODES = [
   { label: 'Supplier', props: { id: 'sup_tDK', name: 'TDK Lithium Power Solutions', country: 'Japan', riskRating: 4.0, tier: 1, leadTimeDays: 40 } },
   { label: 'Supplier', props: { id: 'sup_nxp', name: 'NXP Semiconductors EU', country: 'Netherlands', riskRating: 2.8, tier: 2, leadTimeDays: 50 } },
 
-  { label: 'Component', props: { id: 'comp_soc_ai', name: 'Neural-X 4nm AI Flight Chip', sku: 'SOC-AI-900', category: 'Semiconductor', criticality: 'CRITICAL', singleSourced: true, unitCost: 450 } },
-  { label: 'Component', props: { id: 'comp_lidar_sensor', name: 'Solid-State LiDAR Transceiver', sku: 'SENS-LID-4K', category: 'Sensors', criticality: 'HIGH', singleSourced: false, unitCost: 320 } },
-  { label: 'Component', props: { id: 'comp_imu_gyro', name: '6-Axis Ultra-Precision IMU', sku: 'SENS-IMU-60', category: 'Sensors', criticality: 'HIGH', singleSourced: false, unitCost: 85 } },
-  { label: 'Component', props: { id: 'comp_bat_cell', name: 'Solid-State High Density Cell', sku: 'BAT-SSD-5000', category: 'Energy', criticality: 'MEDIUM', singleSourced: false, unitCost: 110 } },
-  { label: 'Component', props: { id: 'comp_opto_lens', name: '4K Thermal Optical Array', sku: 'OPTO-4K-TH', category: 'Optics', criticality: 'CRITICAL', singleSourced: true, unitCost: 210 } },
-  { label: 'Component', props: { id: 'comp_fpga_ctrl', name: 'Fault-Tolerant FPGA Controller', sku: 'CTRL-FPGA-8', category: 'Semiconductor', criticality: 'HIGH', singleSourced: false, unitCost: 195 } },
+  { label: 'Component', props: { id: 'comp_soc_ai', name: 'Neural-X 4nm AI Flight Chip', sku: 'SOC-AI-900', category: 'Semiconductor', criticality: 'CRITICAL', unitCost: 450 } },
+  { label: 'Component', props: { id: 'comp_lidar_sensor', name: 'Solid-State LiDAR Transceiver', sku: 'SENS-LID-4K', category: 'Sensors', criticality: 'HIGH', unitCost: 320 } },
+  { label: 'Component', props: { id: 'comp_imu_gyro', name: '6-Axis Ultra-Precision IMU', sku: 'SENS-IMU-60', category: 'Sensors', criticality: 'HIGH', unitCost: 85 } },
+  { label: 'Component', props: { id: 'comp_bat_cell', name: 'Solid-State High Density Cell', sku: 'BAT-SSD-5000', category: 'Energy', criticality: 'MEDIUM', unitCost: 110 } },
+  { label: 'Component', props: { id: 'comp_opto_lens', name: '4K Thermal Optical Array', sku: 'OPTO-4K-TH', category: 'Optics', criticality: 'CRITICAL', unitCost: 210 } },
+  { label: 'Component', props: { id: 'comp_fpga_ctrl', name: 'Fault-Tolerant FPGA Controller', sku: 'CTRL-FPGA-8', category: 'Semiconductor', criticality: 'HIGH', unitCost: 195 } },
 
   { label: 'Facility', props: { id: 'fac_aero_hq', name: 'AeroTech Gigafactory USA', type: 'Assembly Plant', location: 'Austin, Texas, USA', capacity: 25000 } },
   { label: 'Facility', props: { id: 'fac_rotterdam', name: 'Euro Logistics Hub', type: 'Distribution Center', location: 'Rotterdam, Netherlands', capacity: 50000 } },
@@ -30,8 +30,8 @@ export const SEED_NODES = [
 ];
 
 export const SEED_RELATIONSHIPS = [
-  { fromId: 'sup_asml', toId: 'sup_tsmc', type: 'SUPPLIES' },
-  { fromId: 'sup_asml', toId: 'sup_samsung', type: 'SUPPLIES' },
+  { fromId: 'sup_asml', toId: 'sup_tsmc', type: 'SUPPLIES_EQUIPMENT_TO' },
+  { fromId: 'sup_asml', toId: 'sup_samsung', type: 'SUPPLIES_EQUIPMENT_TO' },
   { fromId: 'sup_tsmc', toId: 'comp_soc_ai', type: 'SUPPLIES' },
   { fromId: 'sup_samsung', toId: 'sup_tsmc', type: 'BACKUP_FOR' },
   { fromId: 'sup_samsung', toId: 'comp_fpga_ctrl', type: 'SUPPLIES' },
@@ -52,10 +52,13 @@ export const SEED_RELATIONSHIPS = [
   { fromId: 'comp_bat_cell', toId: 'prod_agri_mapper', type: 'USED_IN' },
   { fromId: 'comp_fpga_ctrl', toId: 'prod_titan_drone', type: 'USED_IN' },
 
-  { fromId: 'comp_soc_ai', toId: 'fac_aero_hq', type: 'DELIVERED_TO' },
-  { fromId: 'comp_opto_lens', toId: 'fac_aero_hq', type: 'DELIVERED_TO' },
-  { fromId: 'comp_bat_cell', toId: 'fac_rotterdam', type: 'DELIVERED_TO' },
-  { fromId: 'comp_imu_gyro', toId: 'fac_singapore', type: 'DELIVERED_TO' },
+  { fromId: 'comp_soc_ai', toId: 'fac_aero_hq', type: 'REQUIRED_AT' },
+  { fromId: 'comp_opto_lens', toId: 'fac_aero_hq', type: 'REQUIRED_AT' },
+  { fromId: 'comp_bat_cell', toId: 'fac_rotterdam', type: 'REQUIRED_AT' },
+  { fromId: 'comp_imu_gyro', toId: 'fac_singapore', type: 'REQUIRED_AT' },
+
+  { fromId: 'fac_aero_hq', toId: 'prod_titan_drone', type: 'PRODUCES' },
+  { fromId: 'fac_aero_hq', toId: 'prod_sentinel_surv', type: 'PRODUCES' },
 ];
 
 const SEED_NODE_IDS = new Set(SEED_NODES.map((n) => n.props.id));

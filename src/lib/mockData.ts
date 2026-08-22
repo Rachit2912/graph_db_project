@@ -8,7 +8,7 @@ export interface MockGraphData {
   }>;
   relationships: Array<{
     id: string;
-    type: 'SUPPLIES' | 'PRODUCES' | 'DEPENDS_ON' | 'USED_IN' | 'DELIVERED_TO' | 'BACKUP_FOR';
+    type: 'SUPPLIES' | 'PRODUCES' | 'DEPENDS_ON' | 'USED_IN' | 'REQUIRED_AT' | 'BACKUP_FOR' | 'SUPPLIES_EQUIPMENT_TO';
     source: string;
     target: string;
     properties?: Record<string, any>;
@@ -97,9 +97,9 @@ export function getMockBlastRadius(supplierId: string) {
     .filter((n) => productIds.includes(n.id))
     .map((n) => n.properties);
 
-  // Facilities delivered to
+  // Facilities required at
   const facIds = MOCK_GRAPH_DATA.relationships
-    .filter((r) => suppliedCompIds.includes(r.source) && r.type === 'DELIVERED_TO')
+    .filter((r) => suppliedCompIds.includes(r.source) && r.type === 'REQUIRED_AT')
     .map((r) => r.target);
 
   const affectedFacilities = MOCK_GRAPH_DATA.nodes

@@ -89,7 +89,7 @@ export default function AboutPage() {
 
             <div className="bg-slate-950 p-4 rounded-xl border border-indigo-500/30">
               <span className="font-bold text-indigo-400 block mb-1">Component Node</span>
-              <p className="text-slate-400 text-[11px]">Neural-X AI Chip, Solid-State LiDAR, 6-Axis IMU. Properties: sku, criticality, singleSourced.</p>
+              <p className="text-slate-400 text-[11px]">Neural-X AI Chip, Solid-State LiDAR, 6-Axis IMU. Properties: sku, criticality (single-sourced is dynamically derived).</p>
             </div>
 
             <div className="bg-slate-950 p-4 rounded-xl border border-emerald-500/30">

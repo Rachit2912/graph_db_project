@@ -20,7 +20,7 @@ If you are unfamiliar with supply chains, think of a modern tech company (like A
 ```
 
 - **Node Entities:**
-  - **`Supplier`**: Companies making silicon chips or hardware components (e.g., Apex Microelectronics, Samsung Foundry).
+  - **`Supplier`**: Companies making silicon chips, equipment or hardware components (e.g., Apex Microelectronics, Samsung Foundry, ASML).
   - **`Component`**: Individual parts (e.g., Titan Flight Microcontroller, Solid-State Radar Sensor).
   - **`Facility`**: Automated assembly factories or shipping hubs (e.g., Bavaria Robotics Gigafactory in Germany).
   - **`ProductLine`**: Finished product lines exported globally (e.g., Defense Sentinel Recon Drone @ $12M/mo).
@@ -28,8 +28,10 @@ If you are unfamiliar with supply chains, think of a modern tech company (like A
 - **Relationships:**
   - `(:Supplier)-[:SUPPLIES]->(:Component)`
   - `(:Component)-[:USED_IN]->(:ProductLine)`
-  - `(:Component)-[:DELIVERED_TO]->(:Facility)`
+  - `(:Component)-[:REQUIRED_AT]->(:Facility)`
+  - `(:Facility)-[:PRODUCES]->(:ProductLine)`
   - `(:Supplier)-[:BACKUP_FOR]->(:Supplier)`
+  - `(:Supplier)-[:SUPPLIES_EQUIPMENT_TO]->(:Supplier)`
 
 ---
 
@@ -54,7 +56,7 @@ To make this application easy for anyone to understand, here is a plain-English 
 Think of a "hop" as jumping from one step to the next in a chain:
 - **Hop 0:** The Supplier (`Apex Microelectronics`)
 - **Hop 1:** The Part made by that supplier (`Titan Flight Microcontroller`)
-- **Hop 2:** The Factory where the part is delivered (`Bavaria Assembly Gigafactory`)
+- **Hop 2:** The Factory where the part is required (`Bavaria Assembly Gigafactory`)
 - **Hop 3:** The Finished Drone sold for revenue (`Defense Sentinel Recon Drone`)
 
 In a graph database, a **Multi-Hop query** means starting at a supplier and following the connected arrows 2 or 3 steps down the line to see everything that gets impacted.
@@ -198,7 +200,7 @@ Imagine you are the Chief Risk Officer for an autonomous drone manufacturer. You
 3. **Connect Logistics & Manufacturing Edges:**
    - Connect Component ➔ Assembly Facility:
      - **From:** `comp_titan_mcu`
-     - **Relationship:** `DELIVERED_TO`
+     - **Relationship:** `REQUIRED_AT`
      - **To:** `fac_bavaria`
      - Click **Create Graph Line Edge**.
    - Connect Component ➔ Finished Product Line:
@@ -233,7 +235,7 @@ Imagine you are the Chief Risk Officer for an autonomous drone manufacturer. You
 Now navigate through the application tabs to see how CognoDB Cloud evaluates your custom supply chain:
 
 #### 1. Interactive CognoDB Topology Map Tab
-- **What You See:** A live visual network grid displaying 5 nodes (`Apex Microelectronics Ltd`, `Titan Flight Microcontroller`, `Solid-State Radar Sensor`, `Bavaria Robotics Gigafactory`, `Defense Sentinel Recon Drone`, `Samsung Foundry Backup`).
+- **What You See:** A live visual network grid displaying 6 nodes (`Apex Microelectronics Ltd`, `Titan Flight Microcontroller`, `Solid-State Radar Sensor`, `Bavaria Robotics Gigafactory`, `Defense Sentinel Recon Drone`, `Samsung Foundry Backup`).
 - **Feature Highlight:** Each card displays a copyable `ID: sup_apex` badge. Click the copy icon to instantly copy Node IDs for fast CRUD editing.
 
 #### 2. Supplier Outage Impact Simulator Tab

@@ -18,7 +18,9 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
   // Relationship State
   const [fromNodeId, setFromNodeId] = useState('');
   const [toNodeId, setToNodeId] = useState('');
-  const [relType, setRelType] = useState<'SUPPLIES' | 'USED_IN' | 'DELIVERED_TO' | 'BACKUP_FOR'>('SUPPLIES');
+  const [relType, setRelType] = useState<
+    'SUPPLIES' | 'USED_IN' | 'REQUIRED_AT' | 'PRODUCES' | 'BACKUP_FOR' | 'SUPPLIES_EQUIPMENT_TO'
+  >('SUPPLIES');
 
   // Status message & modal
   const [msg, setMsg] = useState<string | null>(null);
@@ -40,7 +42,6 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
     } else if (nodeType === 'Component') {
       properties.sku = extraProp1 || 'SKU-CUSTOM';
       properties.criticality = extraProp2 || 'CRITICAL';
-      properties.singleSourced = true;
     } else if (nodeType === 'Facility') {
       properties.type = extraProp1 || 'Assembly Plant';
       properties.location = extraProp2 || 'HQ';
@@ -275,10 +276,12 @@ export const GraphStudio: React.FC<GraphStudioProps> = ({ onGraphUpdated }) => {
               onChange={(e: any) => setRelType(e.target.value)}
               className="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 text-xs rounded-lg p-2 font-medium"
             >
-              <option value="SUPPLIES">SUPPLIES (Supplier ➔ Component/Supplier)</option>
+              <option value="SUPPLIES">SUPPLIES (Supplier ➔ Component)</option>
               <option value="USED_IN">USED_IN (Component ➔ ProductLine)</option>
-              <option value="DELIVERED_TO">DELIVERED_TO (Component ➔ Facility)</option>
+              <option value="REQUIRED_AT">REQUIRED_AT (Component ➔ Facility)</option>
+              <option value="PRODUCES">PRODUCES (Facility ➔ ProductLine)</option>
               <option value="BACKUP_FOR">BACKUP_FOR (Supplier ➔ Supplier)</option>
+              <option value="SUPPLIES_EQUIPMENT_TO">SUPPLIES_EQUIPMENT_TO (Supplier ➔ Supplier)</option>
             </select>
           </div>
 

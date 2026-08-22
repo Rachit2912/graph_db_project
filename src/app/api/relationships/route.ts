@@ -2,7 +2,14 @@ import { NextRequest, NextResponse } from 'next/server';
 import { executeQuery } from '@/lib/neo4j';
 import { MOCK_GRAPH_DATA } from '@/lib/mockData';
 
-const ALLOWED_REL_TYPES = new Set(['SUPPLIES', 'USED_IN', 'DELIVERED_TO', 'BACKUP_FOR']);
+const ALLOWED_REL_TYPES = new Set([
+  'SUPPLIES',
+  'USED_IN',
+  'REQUIRED_AT',
+  'PRODUCES',
+  'BACKUP_FOR',
+  'SUPPLIES_EQUIPMENT_TO',
+]);
 
 // CREATE a relationship between two nodes
 export async function POST(req: NextRequest) {
