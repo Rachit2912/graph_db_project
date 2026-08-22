@@ -5,7 +5,7 @@
 [![Framework](https://img.shields.io/badge/Framework-Next.js_16-black.svg)](https://nextjs.org/)
 [![Tailwind CSS](https://img.shields.io/badge/UI-Tailwind_CSS-38bdf8.svg)](https://tailwindcss.com/)
 
-**Supply Lens ** is an enterprise supply chain risk management application built on **CognoDB Cloud** using **openCypher** over the Bolt protocol (Bolt 5.0–5.4).
+**Supply Lens** is an enterprise supply chain risk management application built on **CognoDB Cloud** using **openCypher** over the Bolt protocol (Bolt 5.0–5.4).
 
 It models microelectronics and autonomous hardware supply networks to perform real-time **downstream failure blast radius simulation**, **single-source bottleneck discovery**, **dynamic backup route discovery**, and **live graph entity/relationship CRUD management**.
 
@@ -68,8 +68,8 @@ Traditional databases store data in rigid rows and spreadsheets. Answering a sim
 ### The CognoDB Graph Advantage (Simple & Intuitive)
 In a graph database like CognoDB, data is stored exactly the way we draw it on a whiteboard: as **connected dots (Nodes)** and **arrows (Relationships)**.
 
-- **Intuitive & Natural:** You don't have to join separate tables. If Factory A supplies Part B, CognoDB draws a direct line between them.
-- **Lightning Fast:** Finding connections is instant because CognoDB follows direct physical lines between nodes. The query takes milliseconds no matter how large your database gets.
+- **Intuitive & Natural:** You don't have to join separate tables. If Factory A supplies Part B, CognoDB represents that dependency directly as a relationship between the two nodes.
+- **Relationship-Focused:** Multi-hop dependency questions can be expressed naturally as graph traversals, without reconstructing the dependency network through multiple relational joins.
 
 ---
 
@@ -344,7 +344,6 @@ Now navigate through the application tabs to see how CognoDB Cloud evaluates you
 Supply_Lens/
 │
 ├── docs/
-│   ├── demo.mp4                         # Product walkthrough
 │   └── screenshots/                     # UI screenshots
 │       ├── outage_simulator.png
 │       ├── topology_view.png
@@ -383,7 +382,7 @@ Supply_Lens/
 │   └── lib/
 │       ├── neo4j.ts                     # CognoDB / neo4j-driver connection
 │       └── cypher.ts                    # Parameterized Cypher query layer
-│       └── mockData.ts                    # mock data utils
+│       └── mockData.ts                  # Mock fallback data utilities
 │
 ├── .env.example                         # Environment variable template
 ├── .gitignore
