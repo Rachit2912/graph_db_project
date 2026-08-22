@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { AlertOctagon, DollarSign, ShieldAlert, Cpu, Box, AlertCircle, HelpCircle } from 'lucide-react';
+import { AlertOctagon, DollarSign, ShieldAlert, Cpu, Box, AlertCircle, HelpCircle, Factory, ArrowDownRight } from 'lucide-react';
 import { ConceptModal } from '@/components/ConceptModal';
 
 interface BlastRadiusProps {
@@ -56,7 +56,7 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
             </button>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Simulates what happens to your company's drone sales when a specific factory stops working.
+            Simulates parallel supply chain impact on facilities and product lines when a key supplier experiences an outage.
           </p>
         </div>
 
@@ -87,14 +87,14 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
         <div className="py-16 flex flex-col items-center justify-center space-y-3">
           <div className="w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin" />
           <p className="text-sm text-slate-500 dark:text-slate-400 font-medium animate-pulse">
-            Calculating Multi-Hop Outage Impact in CognoDB...
+            Calculating Parallel Graph Outage Impact in CognoDB...
           </p>
         </div>
       ) : hasData ? (
         <div className="mt-6 space-y-6">
-          {/* Key Metric Highlights - Aligned 1:1 with downstream hop columns below */}
+          {/* Key Metric Highlights */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* Column 1: Single Source Vulnerabilities (Matches Hop 1: Direct Supply) */}
+            {/* Metric 1: Single-Source Vulnerabilities */}
             <div className="bg-amber-50/90 dark:bg-gradient-to-br dark:from-amber-950/90 dark:via-amber-900/60 dark:to-slate-950 border border-amber-300 dark:border-amber-800/80 rounded-xl p-4 flex items-center justify-between shadow-sm">
               <div>
                 <p className="text-xs font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
@@ -109,7 +109,7 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
               </div>
             </div>
 
-            {/* Column 2: Products Impacted (Matches Hop 2: Staging & Plants) */}
+            {/* Metric 2: Impacted Product Lines */}
             <div className="bg-indigo-50/90 dark:bg-gradient-to-br dark:from-indigo-950/90 dark:via-indigo-900/60 dark:to-slate-950 border border-indigo-300 dark:border-indigo-800/80 rounded-xl p-4 flex items-center justify-between shadow-sm">
               <div>
                 <p className="text-xs font-bold text-indigo-800 dark:text-indigo-300 uppercase tracking-wider">
@@ -124,14 +124,17 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
               </div>
             </div>
 
-            {/* Column 3: Revenue At Risk (Matches Hop 3: Revenue Exposure) */}
+            {/* Metric 3: Monthly Revenue Exposure */}
             <div className="bg-rose-50/90 dark:bg-gradient-to-br dark:from-rose-950/90 dark:via-rose-900/60 dark:to-slate-950 border border-rose-300 dark:border-rose-800/80 rounded-xl p-4 flex items-center justify-between shadow-sm">
               <div>
                 <p className="text-xs font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider">
-                  Monthly Revenue Exposed
+                  Monthly Revenue Exposure
                 </p>
                 <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
                   ${(revenueAtRisk / 1_000_000).toFixed(2)}M
+                </p>
+                <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">
+                  Associated product revenue. Actual loss depends on recovery & alternate supply.
                 </p>
               </div>
               <div className="p-3 bg-rose-200/60 dark:bg-rose-500/20 border border-rose-300 dark:border-rose-500/30 rounded-lg text-rose-800 dark:text-rose-300">
@@ -140,61 +143,86 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
             </div>
           </div>
 
-          {/* Graph Downstream Impact Cascade Diagram */}
-          <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-xl p-5">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-4 flex items-center gap-2">
+          {/* Graph Downstream Impact Visualization - Parallel Branch Structure */}
+          <div className="bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 rounded-xl p-5 space-y-6">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-2">
               <Cpu className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              Multi-Hop Downstream Cascade Traversal
+              Graph Outage Impact Analysis
             </h3>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-              {/* Hop 1: Direct Component Impact */}
-              <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-amber-100 dark:bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-300 dark:border-amber-500/20">
-                    Hop 1: Direct Supply
+            {/* Stage 1: Affected Components (Direct SUPPLIES Relationship) */}
+            <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
+              <div className="flex items-center justify-between mb-3">
+                <div className="flex items-center space-x-2">
+                  <span className="text-xs font-bold px-2.5 py-1 rounded bg-amber-100 dark:bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-300 dark:border-amber-500/20 uppercase tracking-wider">
+                    Affected Components
                   </span>
-                  <span className="text-xs text-slate-500 font-mono">
-                    {affectedComps.length} Items
+                  <span className="text-xs text-slate-500 dark:text-slate-400 italic">
+                    (Directly supplied via SUPPLIES)
                   </span>
                 </div>
-                <div className="space-y-2">
-                  {affectedComps.map((comp: any) => (
-                    <div
-                      key={comp.id}
-                      className="p-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-md text-xs"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-semibold text-slate-800 dark:text-slate-200">{comp.name}</span>
-                        {comp.singleSourced && (
-                          <span className="text-[10px] px-1.5 py-0.2 bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 rounded font-medium">
-                            Single Sourced
-                          </span>
-                        )}
-                      </div>
-                      <span className="text-slate-500 dark:text-slate-400 text-[11px] block mt-0.5">
-                        Criticality: <strong className="text-amber-600 dark:text-amber-300">{comp.criticality}</strong>
-                      </span>
-                    </div>
-                  ))}
-                  {affectedComps.length === 0 && (
-                    <p className="text-xs text-slate-500 italic py-2 text-center">
-                      No component disruptions
-                    </p>
-                  )}
-                </div>
+                <span className="text-xs text-slate-500 font-mono font-semibold">
+                  {affectedComps.length} Components
+                </span>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                {affectedComps.map((comp: any) => (
+                  <div
+                    key={comp.id}
+                    className="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-md text-xs space-y-1"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-slate-800 dark:text-slate-200">{comp.name}</span>
+                      {comp.singleSourced ? (
+                        <span className="text-[10px] px-1.5 py-0.5 bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 rounded font-medium">
+                          Single Source
+                        </span>
+                      ) : (
+                        <span className="text-[10px] px-1.5 py-0.5 bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 rounded font-medium">
+                          Multi Source
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                      <span>Criticality: <strong className="text-amber-600 dark:text-amber-300">{comp.criticality}</strong></span>
+                      <span>Suppliers: <strong className="text-slate-700 dark:text-slate-300">{comp.supplierCount || 1}</strong></span>
+                    </div>
+                  </div>
+                ))}
+                {affectedComps.length === 0 && (
+                  <p className="text-xs text-slate-500 italic py-2 text-center col-span-3">
+                    No component disruptions found for selected supplier.
+                  </p>
+                )}
+              </div>
+            </div>
 
-              {/* Hop 2: Impacted Assembly Facilities */}
+            {/* Parallel Branches Header */}
+            <div className="flex items-center space-x-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+              <ArrowDownRight className="w-4 h-4 text-indigo-500" />
+              <span className="text-xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                Parallel Impact Branches (2-Hop Graph Traversals from Components)
+              </span>
+            </div>
+
+            {/* Stage 2: Parallel Impact Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+              {/* Branch A: Affected Facilities (REQUIRED_AT) */}
               <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/10 text-indigo-800 dark:text-indigo-400 border border-indigo-300 dark:border-indigo-500/20">
-                    Hop 2: Staging & Plants
-                  </span>
-                  <span className="text-xs text-slate-500 font-mono">
+                  <div className="flex items-center space-x-2">
+                    <Factory className="w-4 h-4 text-indigo-500" />
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-indigo-100 dark:bg-indigo-500/10 text-indigo-800 dark:text-indigo-400 border border-indigo-300 dark:border-indigo-500/20">
+                      Affected Facilities
+                    </span>
+                  </div>
+                  <span className="text-xs text-slate-500 font-mono font-semibold">
                     {affectedFacs.length} Facilities
                   </span>
                 </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-3 italic">
+                  Traversed via REQUIRED_AT from affected components.
+                </p>
                 <div className="space-y-2">
                   {affectedFacs.map((fac: any) => (
                     <div
@@ -215,26 +243,34 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
                 </div>
               </div>
 
-              {/* Hop 3: Exposed Revenue Product Lines */}
+              {/* Branch B: Impacted Product Lines (USED_IN) */}
               <div className="bg-white dark:bg-slate-900 p-4 rounded-lg border border-slate-200 dark:border-slate-800">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-semibold px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-500/10 text-rose-800 dark:text-rose-400 border border-rose-300 dark:border-rose-500/20">
-                    Hop 3: Revenue Exposure
-                  </span>
-                  <span className="text-xs text-slate-500 font-mono">
-                    {impactedProds.length} Products
+                  <div className="flex items-center space-x-2">
+                    <Box className="w-4 h-4 text-rose-500" />
+                    <span className="text-xs font-bold px-2 py-0.5 rounded bg-rose-100 dark:bg-rose-500/10 text-rose-800 dark:text-rose-400 border border-rose-300 dark:border-rose-500/20">
+                      Impacted Product Lines
+                    </span>
+                  </div>
+                  <span className="text-xs text-slate-500 font-mono font-semibold">
+                    {impactedProds.length} Product Lines
                   </span>
                 </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mb-3 italic">
+                  Traversed via USED_IN from affected components.
+                </p>
                 <div className="space-y-2">
                   {impactedProds.map((prod: any) => (
                     <div
                       key={prod.id}
                       className="p-2.5 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 rounded-md text-xs"
                     >
-                      <span className="font-semibold text-slate-800 dark:text-slate-200 block">{prod.name}</span>
-                      <span className="text-rose-600 dark:text-rose-400 font-bold text-[11px] block mt-0.5">
-                        ${((prod.revenuePerMonth || 0) / 1_000_000).toFixed(2)}M / month
-                      </span>
+                      <div className="flex items-center justify-between">
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">{prod.name}</span>
+                        <span className="text-rose-600 dark:text-rose-400 font-bold text-[11px]">
+                          ${((prod.revenuePerMonth || 0) / 1_000_000).toFixed(2)}M / mo
+                        </span>
+                      </div>
                     </div>
                   ))}
                   {impactedProds.length === 0 && (
@@ -242,6 +278,21 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
                       No product lines impacted
                     </p>
                   )}
+                </div>
+
+                {/* Derived Revenue Exposure Card below Product Lines */}
+                <div className="mt-4 p-3 bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/50 rounded-lg">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-rose-800 dark:text-rose-300">
+                      Monthly Revenue Exposure
+                    </span>
+                    <span className="text-sm font-extrabold text-rose-700 dark:text-rose-400">
+                      ${(revenueAtRisk / 1_000_000).toFixed(2)}M / month
+                    </span>
+                  </div>
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-tight">
+                    Monthly revenue associated with impacted product lines. Actual loss depends on recovery and alternate supply.
+                  </p>
                 </div>
               </div>
             </div>
@@ -262,12 +313,13 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
         isOpen={showModal}
         onClose={() => setShowModal(false)}
         title="Supplier Outage Impact Simulator"
-        simpleExplanation="Imagine you are building toy cars. If the factory making wheels shuts down, you can't finish your cars! This tool checks which supplier factory shut down, follows the chain, and tells you how many finished products are stopped and how much money you lose."
-        realLifeExample="If TSMC's chip factory in Taiwan stops working due to an earthquake, TSMC can no longer send AI chips to your drone factory. Without AI chips, you can't build your $12M/month Defense Drone line!"
+        simpleExplanation="When a supplier experiences an outage, we traverse the graph to identify affected components. From those components, the impact branches in parallel into facilities that require them (REQUIRED_AT) and product lines that use them (USED_IN)."
+        realLifeExample="If TSMC's chip fabrication plant goes down, TSMC can no longer supply the Neural-X chip. From Neural-X, the impact branches simultaneously to AeroTech (the facility requiring the chip) and product lines using it (Titan and Sentinel drones)."
         howToUseSteps={[
           'Select a supplier (like TSMC or Sony) from the dropdown at top right.',
-          'Look at the Monthly Revenue Exposed card—it shows the total lost money per month.',
-          'Check Hop 1 (Parts), Hop 2 (Factories), and Hop 3 (Products) to see the full downstream cascade.'
+          'Review Affected Components directly linked to the supplier via SUPPLIES.',
+          'Examine the parallel impact branches: Affected Facilities (REQUIRED_AT) and Impacted Product Lines (USED_IN).',
+          'Check Monthly Revenue Exposure (associated product line revenue, subject to alternate supply availability).'
         ]}
       />
     </div>
