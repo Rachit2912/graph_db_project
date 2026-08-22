@@ -78,7 +78,15 @@ export function getMockBlastRadius(supplierId: string) {
 
   const affectedComponents = MOCK_GRAPH_DATA.nodes
     .filter((n) => suppliedCompIds.includes(n.id))
-    .map((n) => n.properties);
+    .map((n) => {
+      const suppliersForComp = MOCK_GRAPH_DATA.relationships.filter(
+        (r) => r.target === n.id && r.type === 'SUPPLIES'
+      );
+      return {
+        ...n.properties,
+        singleSourced: suppliersForComp.length === 1,
+      };
+    });
 
   // Find products using those components
   const productIds = MOCK_GRAPH_DATA.relationships
@@ -123,34 +131,37 @@ export function getMockBlastRadius(supplierId: string) {
 export function getMockBottlenecks() {
   const components = MOCK_GRAPH_DATA.nodes.filter((n) => n.label === 'Component');
 
-  return components.map((comp) => {
-    const suppliersForComp = MOCK_GRAPH_DATA.relationships
-      .filter((r) => r.target === comp.id && r.type === 'SUPPLIES')
-      .map((r) => MOCK_GRAPH_DATA.nodes.find((n) => n.id === r.source)?.properties)
-      .filter(Boolean);
+  return components
+    .map((comp) => {
+      const suppliersForComp = MOCK_GRAPH_DATA.relationships
+        .filter((r) => r.target === comp.id && r.type === 'SUPPLIES')
+        .map((r) => MOCK_GRAPH_DATA.nodes.find((n) => n.id === r.source)?.properties)
+        .filter(Boolean);
 
-    const productsForComp = MOCK_GRAPH_DATA.relationships
-      .filter((r) => r.source === comp.id && r.type === 'USED_IN')
-      .map((r) => MOCK_GRAPH_DATA.nodes.find((n) => n.id === r.target)?.properties)
-      .filter(Boolean);
+      const productsForComp = MOCK_GRAPH_DATA.relationships
+        .filter((r) => r.source === comp.id && r.type === 'USED_IN')
+        .map((r) => MOCK_GRAPH_DATA.nodes.find((n) => n.id === r.target)?.properties)
+        .filter(Boolean);
 
-    const totalRevenueExposed = productsForComp.reduce(
-      (acc, p) => acc + ((p && p.revenuePerMonth) || 0),
-      0
-    );
+      const totalRevenueExposed = productsForComp.reduce(
+        (acc, p) => acc + ((p && p.revenuePerMonth) || 0),
+        0
+      );
 
-    const suppliersCount = suppliersForComp.length;
+      const suppliersCount = suppliersForComp.length;
 
-    return {
-      componentId: comp.id,
-      componentName: comp.properties.name,
-      criticality: comp.properties.criticality,
-      singleSourced: suppliersCount === 1,
-      suppliersCount,
-      dependentProductsCount: productsForComp.length,
-      suppliers: suppliersForComp,
-      products: productsForComp,
-      totalRevenueExposed,
-    };
-  }).sort((a, b) => b.totalRevenueExposed - a.totalRevenueExposed);
+      return {
+        componentId: comp.id,
+        componentName: comp.properties.name,
+        criticality: comp.properties.criticality,
+        singleSourced: suppliersCount === 1,
+        suppliersCount,
+        dependentProductsCount: productsForComp.length,
+        suppliers: suppliersForComp,
+        products: productsForComp,
+        totalRevenueExposed,
+      };
+    })
+    .filter((item) => item.dependentProductsCount > 0 && item.suppliersCount === 1)
+    .sort((a, b) => b.totalRevenueExposed - a.totalRevenueExposed);
 }

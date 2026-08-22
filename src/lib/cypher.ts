@@ -54,7 +54,7 @@ export const CYPHER_QUERIES = {
   CALCULATE_BLAST_RADIUS: `
     MATCH (s:Supplier {id: $supplierId})
     OPTIONAL MATCH (s)-[:SUPPLIES]->(c:Component)
-    OPTIONAL MATCH (c)-[:USED_IN|DEPENDS_ON*1..3]->(p:ProductLine)
+    OPTIONAL MATCH (c)-[:USED_IN|DEPENDS_ON]->(p:ProductLine)
     OPTIONAL MATCH (c)-[:DELIVERED_TO]->(f:Facility)
 
     WITH s,
@@ -62,17 +62,25 @@ export const CYPHER_QUERIES = {
          collect(DISTINCT p) AS products,
          collect(DISTINCT f) AS facilities
 
+    UNWIND (CASE WHEN size(components) > 0 THEN components ELSE [null] END) AS comp
+    OPTIONAL MATCH (all_s:Supplier)-[:SUPPLIES]->(comp)
+
+    WITH s, components, products, facilities, comp, count(DISTINCT all_s) AS supplierCount
+
+    WITH s, components, products, facilities,
+         collect(DISTINCT (CASE WHEN comp IS NOT NULL THEN {
+           id: comp.id,
+           name: comp.name,
+           criticality: comp.criticality,
+           singleSourced: (supplierCount = 1)
+         } END)) AS compDetails
+
     RETURN
       s.id AS supplierId,
       s.name AS supplierName,
       s.riskRating AS riskRating,
       s.country AS country,
-      [comp IN components | {
-        id: comp.id,
-        name: comp.name,
-        criticality: comp.criticality,
-        singleSourced: comp.singleSourced
-      }] AS affectedComponents,
+      compDetails AS affectedComponents,
       [fac IN facilities | {
         id: fac.id,
         name: fac.name,
@@ -84,13 +92,13 @@ export const CYPHER_QUERIES = {
         revenuePerMonth: prod.revenuePerMonth
       }] AS impactedProductLines,
       reduce(acc = 0, prod IN products | acc + coalesce(prod.revenuePerMonth, 0)) AS totalMonthlyRevenueAtRisk,
-      size([comp IN components WHERE comp.singleSourced = true]) AS singleSourceVulnerabilitiesCount
+      size([cd IN compDetails WHERE cd.singleSourced = true]) AS singleSourceVulnerabilitiesCount
   `,
 
   FIND_CRITICAL_BOTTLENECK_COMPONENTS: `
     MATCH (c:Component)
-    OPTIONAL MATCH (s:Supplier)-[:SUPPLIES]->(c)
-    OPTIONAL MATCH (c)-[:USED_IN|DEPENDS_ON*1..2]->(p:ProductLine)
+    MATCH (s:Supplier)-[:SUPPLIES]->(c)
+    OPTIONAL MATCH (c)-[:USED_IN|DEPENDS_ON]->(p:ProductLine)
 
     WITH c,
          collect(DISTINCT s) AS suppliers,
@@ -98,18 +106,18 @@ export const CYPHER_QUERIES = {
          count(DISTINCT s) AS supplierCount,
          count(DISTINCT p) AS productCount
 
-    WHERE productCount > 0
+    WHERE productCount > 0 AND supplierCount = 1
     RETURN
       c.id AS componentId,
       c.name AS componentName,
       c.criticality AS criticality,
-      (supplierCount = 1) AS singleSourced,
+      true AS singleSourced,
       supplierCount AS suppliersCount,
       productCount AS dependentProductsCount,
       [s IN suppliers | {id: s.id, name: s.name, country: s.country, riskRating: s.riskRating}] AS suppliers,
       [p IN products | {id: p.id, name: p.name, revenuePerMonth: p.revenuePerMonth}] AS products,
       reduce(acc = 0, p IN products | acc + coalesce(p.revenuePerMonth, 0)) AS totalRevenueExposed
-    ORDER BY totalRevenueExposed DESC, supplierCount ASC
+    ORDER BY totalRevenueExposed DESC, c.name ASC
     LIMIT 10
   `,
 
