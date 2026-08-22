@@ -118,7 +118,46 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ---
 
-## 5. Realistic Story-Driven Manual Testing Guide (Testing from an Empty DB)
+### Deployment
+
+To deploy this Next.js application to cloud hosting (e.g., **Vercel**):
+
+1. **Host Setup:** Connect your GitHub repository to [Vercel](https://vercel.com/) (recommended for Next.js).
+2. **Environment Variables:** In your Vercel project settings, configure the following environment variables:
+   - `COGNO_DB_URI` (e.g. `bolt+s://<instance-id>.databases.cognodb.cloud`)
+   - `COGNO_DB_USER` (defaults to `cognodb`)
+   - `COGNO_DB_PASSWORD` (your saved CognoDB password)
+3. **Database Availability:** Ensure your free CognoDB instance remains active in the console so live Cypher queries execute against cloud data.
+
+*(Live Demo URL: <!-- DEMO_URL: to be added after deployment -->)*
+
+---
+
+## 5. Application UI Screenshots
+
+### Supplier Outage Impact Simulator
+![Supplier Outage Impact Simulator](docs/screenshots/outage_simulator.png)
+*Displays affected components directly supplied by the vendor, with parallel downstream impact branches into Facilities (`REQUIRED_AT`) and Product Lines (`USED_IN`), alongside total monthly revenue exposure.*
+
+### Interactive CognoDB Topology Map
+![Interactive CognoDB Topology Map](docs/screenshots/topology_view.png)
+*Visual network grid illustrating active suppliers, components, assembly facilities, and product lines in the graph.*
+
+### Single-Point Bottleneck Detector
+![Single-Point Bottleneck Detector](docs/screenshots/bottleneck_analyzer.png)
+*Centrality analysis identifying critical components sourced from exactly one supplier.*
+
+### Backup Supplier Route Finder
+![Backup Supplier Route Finder](docs/screenshots/alternate_routes.png)
+*Discovers failover vendors connected via `BACKUP_FOR` graph relationships.*
+
+### Graph Studio & Custom Entity CRUD
+![Graph Studio & Custom Entity CRUD](docs/screenshots/graph_studio.png)
+*Live graph editing suite to add, update, or detach nodes and relationship edges.*
+
+---
+
+## 6. Realistic Story-Driven Manual Testing Guide (Testing from an Empty DB)
 
 This tutorial walks through a real-life hardware company scenario from scratch **starting with an empty database**.
 
@@ -269,9 +308,11 @@ Now navigate through the application tabs to see how CognoDB Cloud evaluates you
 
 ---
 
-## 6. Project Architecture
+## 7. Project Architecture
 
 ```
+├── docs/
+│   └── screenshots/              # UI application view screenshots
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx               # Main Studio Dashboard & Tab Navigation
