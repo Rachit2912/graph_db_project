@@ -291,7 +291,7 @@ export default function Dashboard() {
       {/* Footer */}
       <footer className="border-t border-slate-200 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 text-slate-500 py-4 px-6 text-center text-xs">
         <p>
-          GraphResilience AI — Microelectronics & Autonomous Hardware Risk Engine powered by{' '}
+          Supply Lens — Microelectronics & Autonomous Hardware Risk Engine powered by{' '}
           <strong className="text-slate-700 dark:text-slate-300">CognoDB Cloud Graph Database</strong> & openCypher.
         </p>
       </footer>

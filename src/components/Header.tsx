@@ -40,7 +40,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div>
             <div className="flex items-center space-x-2">
               <h1 className="text-lg font-extrabold tracking-tight text-slate-900 dark:text-slate-100">
-                GraphResilience AI
+                Supply Lens
               </h1>
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-500/30 font-semibold">
                 CognoDB Graph Engine

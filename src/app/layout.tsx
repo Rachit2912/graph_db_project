@@ -5,7 +5,7 @@ import './globals.css';
 const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
-  title: 'GraphResilience AI — Interactive Supply Chain Risk Studio',
+  title: 'Supply Lens — Interactive Supply Chain Risk Studio',
   description: 'Enterprise Microelectronics & Autonomous Hardware Risk Engine powered by CognoDB Cloud Graph Database & openCypher',
 };
 

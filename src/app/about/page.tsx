@@ -15,7 +15,7 @@ export default function AboutPage() {
               <Network className="w-6 h-6 text-white" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-100">GraphResilience AI</h1>
+              <h1 className="text-xl font-bold text-slate-100">Supply Lens</h1>
               <p className="text-xs text-slate-400">About Us & Graph Database Architecture</p>
             </div>
           </div>
