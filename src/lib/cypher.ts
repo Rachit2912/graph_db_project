@@ -72,6 +72,7 @@ export const CYPHER_QUERIES = {
            id: comp.id,
            name: comp.name,
            criticality: comp.criticality,
+           supplierCount: supplierCount,
            singleSourced: (supplierCount = 1)
          } END)) AS compDetails
 

@@ -85,6 +85,7 @@ export function getMockBlastRadius(supplierId: string) {
       return {
         ...n.properties,
         singleSourced: suppliersForComp.length === 1,
+        supplierCount: suppliersForComp.length,
       };
     });
 
