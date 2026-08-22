@@ -45,11 +45,10 @@ export const CYPHER_QUERIES = {
 
   GET_GRAPH_STATS: `
     MATCH (n)
-    OPTIONAL MATCH (n)-[r]->(m)
+    OPTIONAL MATCH ()-[r]->()
     RETURN
       count(DISTINCT n) AS nodeCount,
-      count(DISTINCT r) AS relationshipCount,
-      labels(n) AS nodeLabels
+      count(DISTINCT r) AS relationshipCount
   `,
 
   CALCULATE_BLAST_RADIUS: `
@@ -104,7 +103,7 @@ export const CYPHER_QUERIES = {
       c.id AS componentId,
       c.name AS componentName,
       c.criticality AS criticality,
-      c.singleSourced AS singleSourced,
+      (supplierCount = 1) AS singleSourced,
       supplierCount AS suppliersCount,
       productCount AS dependentProductsCount,
       [s IN suppliers | {id: s.id, name: s.name, country: s.country, riskRating: s.riskRating}] AS suppliers,

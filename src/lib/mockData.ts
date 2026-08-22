@@ -139,12 +139,14 @@ export function getMockBottlenecks() {
       0
     );
 
+    const suppliersCount = suppliersForComp.length;
+
     return {
       componentId: comp.id,
       componentName: comp.properties.name,
       criticality: comp.properties.criticality,
-      singleSourced: comp.properties.singleSourced,
-      suppliersCount: suppliersForComp.length,
+      singleSourced: suppliersCount === 1,
+      suppliersCount,
       dependentProductsCount: productsForComp.length,
       suppliers: suppliersForComp,
       products: productsForComp,

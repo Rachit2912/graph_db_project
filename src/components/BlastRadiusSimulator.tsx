@@ -92,50 +92,50 @@ export const BlastRadiusSimulator: React.FC<BlastRadiusProps> = ({
         </div>
       ) : hasData ? (
         <div className="mt-6 space-y-6">
-          {/* Key Metric Highlights */}
+          {/* Key Metric Highlights - Aligned 1:1 with downstream hop columns below */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {/* Revenue At Risk */}
-            <div className="bg-rose-50 dark:bg-gradient-to-br dark:from-rose-950/40 dark:to-slate-900 border border-rose-200 dark:border-rose-900/50 rounded-xl p-4 flex items-center justify-between">
+            {/* Column 1: Single Source Vulnerabilities (Matches Hop 1: Direct Supply) */}
+            <div className="bg-amber-50/90 dark:bg-gradient-to-br dark:from-amber-950/90 dark:via-amber-900/60 dark:to-slate-950 border border-amber-300 dark:border-amber-800/80 rounded-xl p-4 flex items-center justify-between shadow-sm">
               <div>
-                <p className="text-xs font-medium text-rose-600 dark:text-rose-400 uppercase tracking-wider">
-                  Monthly Revenue Exposed
-                </p>
-                <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
-                  ${(revenueAtRisk / 1_000_000).toFixed(2)}M
-                </p>
-              </div>
-              <div className="p-3 bg-rose-100 dark:bg-rose-500/10 border border-rose-300 dark:border-rose-500/20 rounded-lg text-rose-600 dark:text-rose-400">
-                <DollarSign className="w-6 h-6" />
-              </div>
-            </div>
-
-            {/* Single Source Vulnerabilities */}
-            <div className="bg-amber-50 dark:bg-gradient-to-br dark:from-amber-950/40 dark:to-slate-900 border border-amber-200 dark:border-amber-900/50 rounded-xl p-4 flex items-center justify-between">
-              <div>
-                <p className="text-xs font-medium text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-amber-800 dark:text-amber-300 uppercase tracking-wider">
                   Single-Source Bottlenecks
                 </p>
                 <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
                   {data?.singleSourceVulnerabilitiesCount || 0} Components
                 </p>
               </div>
-              <div className="p-3 bg-amber-100 dark:bg-amber-500/10 border border-amber-300 dark:border-amber-500/20 rounded-lg text-amber-600 dark:text-amber-400">
+              <div className="p-3 bg-amber-200/60 dark:bg-amber-500/20 border border-amber-300 dark:border-amber-500/30 rounded-lg text-amber-800 dark:text-amber-300">
                 <ShieldAlert className="w-6 h-6" />
               </div>
             </div>
 
-            {/* Products Impacted */}
-            <div className="bg-indigo-50 dark:bg-gradient-to-br dark:from-indigo-950/40 dark:to-slate-900 border border-indigo-200 dark:border-indigo-900/50 rounded-xl p-4 flex items-center justify-between">
+            {/* Column 2: Products Impacted (Matches Hop 2: Staging & Plants) */}
+            <div className="bg-indigo-50/90 dark:bg-gradient-to-br dark:from-indigo-950/90 dark:via-indigo-900/60 dark:to-slate-950 border border-indigo-300 dark:border-indigo-800/80 rounded-xl p-4 flex items-center justify-between shadow-sm">
               <div>
-                <p className="text-xs font-medium text-indigo-600 dark:text-indigo-400 uppercase tracking-wider">
+                <p className="text-xs font-bold text-indigo-800 dark:text-indigo-300 uppercase tracking-wider">
                   Impacted Product Lines
                 </p>
                 <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
                   {impactedProds.length} Lines
                 </p>
               </div>
-              <div className="p-3 bg-indigo-100 dark:bg-indigo-500/10 border border-indigo-300 dark:border-indigo-500/20 rounded-lg text-indigo-600 dark:text-indigo-400">
+              <div className="p-3 bg-indigo-200/60 dark:bg-indigo-500/20 border border-indigo-300 dark:border-indigo-500/30 rounded-lg text-indigo-800 dark:text-indigo-300">
                 <Box className="w-6 h-6" />
+              </div>
+            </div>
+
+            {/* Column 3: Revenue At Risk (Matches Hop 3: Revenue Exposure) */}
+            <div className="bg-rose-50/90 dark:bg-gradient-to-br dark:from-rose-950/90 dark:via-rose-900/60 dark:to-slate-950 border border-rose-300 dark:border-rose-800/80 rounded-xl p-4 flex items-center justify-between shadow-sm">
+              <div>
+                <p className="text-xs font-bold text-rose-800 dark:text-rose-300 uppercase tracking-wider">
+                  Monthly Revenue Exposed
+                </p>
+                <p className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
+                  ${(revenueAtRisk / 1_000_000).toFixed(2)}M
+                </p>
+              </div>
+              <div className="p-3 bg-rose-200/60 dark:bg-rose-500/20 border border-rose-300 dark:border-rose-500/30 rounded-lg text-rose-800 dark:text-rose-300">
+                <DollarSign className="w-6 h-6" />
               </div>
             </div>
           </div>
